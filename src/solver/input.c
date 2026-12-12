@@ -241,6 +241,10 @@ int input_readData()
         if (errsum > MAXERRS) break;
     }   /* End of while */
 
+    // --- finish the last transect when [TRANSECTS] ends the file
+    if ( sect == s_TRANSECT )
+        transect_validate(Nobjects[TRANSECT]-1);
+
     // --- check for errors
     if (errsum > 0)  ErrorCode = ERR_INPUT;
     return ErrorCode;

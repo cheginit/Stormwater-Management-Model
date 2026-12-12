@@ -46,6 +46,7 @@ set(
     test_toolkit_hotstart.cpp
     test_exfil.cpp
     test_storage.cpp
+    test_transect.cpp
     # ADD NEW TEST SUITES TO EXISTING TOOLKIT TEST MODULE
 )
 
