@@ -62,6 +62,8 @@ BOOST_FIXTURE_TEST_CASE(si_shapes_match_tabular, FixtureBeforeEnd_ExfilSI){
     double circle = exfilLoss("CIRC_T");
     BOOST_CHECK_CLOSE(exfilLoss("CYL"), circle, 0.01);
     BOOST_CHECK_CLOSE(exfilLoss("CON"), circle, 0.01);
+
+    BOOST_CHECK_CLOSE(exfilLoss("PAR"), exfilLoss("PAR_T"), 0.01);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
