@@ -54,6 +54,7 @@ set(
     test_xsect.cpp
     test_infil.cpp
     test_quality_balance.cpp
+    test_system_runoff.cpp
     # ADD NEW TEST SUITES TO EXISTING TOOLKIT TEST MODULE
 )
 

@@ -261,6 +261,7 @@ void     lid_setOldGroupState(int subcatch);
 double   lid_getPervArea(int subcatch);
 double   lid_getFlowToPerv(int subcatch);
 double   lid_getDrainFlow(int subcatch, int timePeriod);
+double   lid_getSystemDrainFlow(int subcatch, int timePeriod);
 double   lid_getStoredVolume(int subcatch);
 void     lid_addDrainLoads(int subcatch, double c[], double tStep);
 void     lid_addDrainRunon(int subcatch);

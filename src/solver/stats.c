@@ -426,7 +426,12 @@ void  stats_updateMaxRunoff()
     int j;
     double sysRunoff = 0.0;
     
-    for (j=0; j<Nobjects[SUBCATCH]; j++) sysRunoff += Subcatch[j].newRunoff;
+    for (j=0; j<Nobjects[SUBCATCH]; j++)
+    {
+        // --- runoff routed to another subcatchment is part of that one's runoff
+        if ( Subcatch[j].outNode >= 0 || Subcatch[j].outSubcatch == j )
+            sysRunoff += Subcatch[j].newRunoff;
+    }
     MaxRunoffFlow = MAX(MaxRunoffFlow, sysRunoff);
 }    
 

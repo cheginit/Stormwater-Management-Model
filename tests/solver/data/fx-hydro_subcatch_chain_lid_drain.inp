@@ -1,0 +1,65 @@
+[TITLE]
+Impervious subcatchment S1 drains to S2, which drains to junction J1. Half
+of S1's runoff fills rain barrel RB1, whose underdrain goes to J1 directly.
+System runoff equals the lateral inflow to the nodes.
+
+[OPTIONS]
+FLOW_UNITS           CFS
+INFILTRATION         HORTON
+FLOW_ROUTING         KINWAVE
+START_DATE           01/01/2020
+START_TIME           00:00:00
+REPORT_START_DATE    01/01/2020
+REPORT_START_TIME    00:00:00
+END_DATE             01/01/2020
+END_TIME             06:00:00
+DRY_STEP             00:05:00
+WET_STEP             00:05:00
+ROUTING_STEP         60
+REPORT_STEP          00:05:00
+
+[EVAPORATION]
+CONSTANT  0
+
+[RAINGAGES]
+G1  INTENSITY  1:00  1.0  TIMESERIES  RAIN
+
+[TIMESERIES]
+RAIN  01/01/2020  00:00  1.0
+RAIN  01/01/2020  01:00  0.0
+
+[SUBCATCHMENTS]
+S1  G1  S2  1  100  100  1  0
+S2  G1  J1  1  100  100  1  0
+
+[SUBAREAS]
+S1  0.01  0.1  0  0  0  OUTLET
+S2  0.01  0.1  0  0  0  OUTLET
+
+[INFILTRATION]
+S1  3.0  0.5  4  7  0
+S2  3.0  0.5  4  7  0
+
+[LID_CONTROLS]
+RB1  RB
+RB1  STORAGE  48  0.75  0  0
+RB1  DRAIN    1.0  0.5  0  0
+
+[LID_USAGE]
+S1  RB1  1  4356  0  0  50  0  *  J1
+
+[JUNCTIONS]
+J1  0  5  0  0  0
+
+[OUTFALLS]
+O1  -1  FREE
+
+[CONDUITS]
+C1  J1  O1  100  0.013  0  0  0 0
+
+[XSECTIONS]
+C1  CIRCULAR  3  0  0  0  1
+
+[REPORT]
+SUBCATCHMENTS ALL
+NODES ALL
