@@ -779,7 +779,9 @@ double getFloodedDepth(int i, int canPond, double dV, double yNew,
 {
     if ( canPond == FALSE )
     {
-        Node[i].overflow = dV / dt;
+        // overflow is the inflow left after the node fills to fullVolume
+        Node[i].overflow = MAX(0.0, Node[i].oldVolume + dV -
+                                    Node[i].fullVolume) / dt;
         Node[i].newVolume = Node[i].fullVolume;
         yNew = yMax;
     }

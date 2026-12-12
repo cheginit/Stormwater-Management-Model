@@ -50,6 +50,7 @@ set(
     test_topology.cpp
     test_nodes.cpp
     test_duration.cpp
+    test_dynwave.cpp
     # ADD NEW TEST SUITES TO EXISTING TOOLKIT TEST MODULE
 )
 
