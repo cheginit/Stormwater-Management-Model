@@ -44,6 +44,7 @@
 #include <string.h>
 #include <math.h>
 #include "headers.h"
+#include "lid.h"
 #include "version.h" // OWA manages model version differently from EPA SWMM
 
 // Definition of 4-byte integer, 4-byte real and 8-byte real types
@@ -583,8 +584,9 @@ void output_saveSubcatchResults(double reportTime, FILE* file)
 {
     int      j;
     double   f;
+    double   q;
     double   area;
-    REAL4    totalArea = 0.0f; 
+    REAL4    totalArea = 0.0f;
     DateTime reportDate = getDateTime(reportTime);
 
     // --- update reported rainfall at each rain gage
@@ -617,7 +619,15 @@ void output_saveSubcatchResults(double reportTime, FILE* file)
             (REAL4)(Subcatch[j].groundwater->evapLoss * UCF(EVAPRATE) * area);
         SysResults[SYS_INFIL] +=
             (REAL4)(SubcatchResults[SUBCATCH_INFIL] * area);
-        SysResults[SYS_RUNOFF] += (REAL4)SubcatchResults[SUBCATCH_RUNOFF];
+        // --- runoff routed to another subcatchment is part of that one's runoff
+        q = 0.0;
+        if ( Subcatch[j].outNode >= 0 || Subcatch[j].outSubcatch == j )
+            q = subcatch_getWtdOutflow(j, f);
+        if ( Subcatch[j].lidArea > 0.0 )
+            q += (1.0 - f) * lid_getSystemDrainFlow(j, PREVIOUS) +
+                 f * lid_getSystemDrainFlow(j, CURRENT);
+        if ( q < MIN_RUNOFF * Subcatch[j].area ) q = 0.0;
+        SysResults[SYS_RUNOFF] += (REAL4)(q * UCF(FLOW));
     }
 
     // --- normalize system-wide results to catchment area

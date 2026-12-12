@@ -299,7 +299,6 @@ void validateGeneralLayout()
               Pump[Link[j].subIndex].type == IDEAL_PUMP) )
         {
             i = Link[j].node1;
-            if ( Link[j].direction < 0 ) i = Link[j].node2;
             if ( Node[i].degree > 1 )
             {
                 report_writeErrorMsg(ERR_DUMMY_LINK, Node[i].ID);

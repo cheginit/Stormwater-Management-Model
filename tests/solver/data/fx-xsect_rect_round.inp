@@ -1,0 +1,36 @@
+[TITLE]
+Uniform flow in a RECT_ROUND conduit at 0.5 ft depth, inside the circular bottom
+
+[OPTIONS]
+FLOW_UNITS           CFS
+FLOW_ROUTING         DYNWAVE
+START_DATE           01/01/2020
+START_TIME           00:00:00
+END_DATE             01/01/2020
+END_TIME             12:00:00
+REPORT_STEP          01:00:00
+ROUTING_STEP         5
+ALLOW_PONDING        NO
+
+[JUNCTIONS]
+;;Name  Elev  MaxDepth  InitDepth  SurDepth  Aponded
+J1      4     3         0.5        0         0
+
+[OUTFALLS]
+;;Name  Elev  Type   Stage
+O1      0     FIXED  0.5
+
+[CONDUITS]
+;;Name  From  To  Length  Roughness  InOffset  OutOffset  InitFlow
+C1      J1    O1  2000    0.013      0         0          0
+
+[XSECTIONS]
+;;Link  Shape       Geom1  Geom2  Geom3  Geom4  Barrels
+C1      RECT_ROUND  3.0    2.0    1.0    0      1
+
+[INFLOWS]
+;;Node  Constituent  TimeSeries  Type  Mfactor  Sfactor  Baseline
+J1      FLOW         ""          FLOW  1.0      1.0      1.3859
+
+[REPORT]
+CONTROLS NO

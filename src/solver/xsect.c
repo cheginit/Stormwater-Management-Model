@@ -254,8 +254,8 @@ int xsect_setParams(TXsect *xsect, int type, double p[], double ucf)
         xsect->wMax  = xsect->yFull;
         xsect->aFull = PI / 4.0 * xsect->yFull * xsect->yFull;
         xsect->rFull = 0.2500 * xsect->yFull;
-        xsect->sFull = xsect->aFull * pow(xsect->rFull, 0.63);
-        xsect->sMax  = 1.06949 * xsect->sFull;
+        xsect->sFull = xsect->aFull * pow(xsect->rFull, 2./3.);
+        xsect->sMax  = 1.08 * xsect->sFull;
         xsect->ywMax = 0.5 * xsect->yFull;
 
         // --- save C-factor or roughness in rBot position
@@ -2059,7 +2059,7 @@ double rect_round_getRofY(TXsect* xsect, double y)
 
     // --- find hyd. radius of circular section
     theta1 = 2.0*acos(1.0 - y/xsect->rBot);
-    return 0.5 * xsect->rBot * (1.0 - sin(theta1)) / theta1;
+    return 0.5 * xsect->rBot * (1.0 - sin(theta1) / theta1);
 }
 
 double rect_round_getWofY(TXsect* xsect, double y)

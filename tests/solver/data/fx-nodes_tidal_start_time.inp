@@ -1,0 +1,30 @@
+[OPTIONS]
+FLOW_UNITS           CFS
+FLOW_ROUTING         DYNWAVE
+START_DATE           01/01/2024
+START_TIME           06:00:00
+END_DATE             01/01/2024
+END_TIME             12:00:00
+REPORT_START_DATE    01/01/2024
+REPORT_START_TIME    06:00:00
+REPORT_STEP          00:05:00
+ROUTING_STEP         0:00:10
+
+[JUNCTIONS]
+J1      0     30
+
+[OUTFALLS]
+O1      0     TIDAL  TIDE
+
+[CONDUITS]
+C1      J1    O1   400     0.013  0      0
+
+[XSECTIONS]
+C1      CIRCULAR  3  0  0  0  1
+
+[INFLOWS]
+J1      FLOW  ""  FLOW  1.0  1.0  0.1
+
+[CURVES]
+TIDE    Tidal  0   0
+TIDE           24  24

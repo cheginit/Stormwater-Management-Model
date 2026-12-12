@@ -1455,6 +1455,33 @@ double  lid_getDrainFlow(int j, int timePeriod)
 
 //=============================================================================
 
+double  lid_getSystemDrainFlow(int j, int timePeriod)
+//
+//  Purpose: returns flow from a subcatchment's LID drains that leaves as
+//           system runoff (sent to a node or to the subcatchment itself)
+//  Input:   j = subcatchment index
+//           timePeriod = either PREVIOUS or CURRENT
+//  Output:  drain flow (cfs) that leaves as system runoff.
+{
+    double     q = 0.0;
+    TLidUnit*  lidUnit;
+    TLidList*  lidList;
+
+    if ( LidGroups[j] == NULL ) return 0.0;
+    for (lidList = LidGroups[j]->lidList; lidList; lidList = lidList->nextLidUnit)
+    {
+        lidUnit = lidList->lidUnit;
+        if ( lidUnit->drainNode >= 0 || lidUnit->drainSubcatch == j )
+        {
+            if ( timePeriod == PREVIOUS ) q += lidUnit->oldDrainFlow;
+            else q += lidUnit->newDrainFlow;
+        }
+    }
+    return q;
+}
+
+//=============================================================================
+
 void  lid_addDrainLoads(int j, double c[], double tStep)
 //
 //  Purpose: adds pollutant loads routed from drains to system

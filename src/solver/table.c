@@ -641,6 +641,9 @@ double table_getStorageVolume(TTable *table, double x)
         return (a1/x1) * x * x / 2.0;
     }
 
+    // --- volume at the first tabulated depth, as in table_getStorageDepth
+    v = a1 * x1 / 2.0;
+
     // --- otherwise traverse table entries until target depth is bracketed
     while (entry->next)
     {
@@ -675,6 +678,9 @@ double table_getStorageVolume(TTable *table, double x)
         // --- apply end area method to extrapolated area
         else v = v + (a1 + a) / 2.0 * (x - x1);
     }
+
+    // --- a single-entry curve has a constant area above its depth
+    else v = v + a1 * (x - x1);
     return v;
 }
 

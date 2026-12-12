@@ -47,6 +47,15 @@ set(
     test_exfil.cpp
     test_storage.cpp
     test_transect.cpp
+    test_topology.cpp
+    test_nodes.cpp
+    test_duration.cpp
+    test_dynwave.cpp
+    test_xsect.cpp
+    test_infil.cpp
+    test_quality_balance.cpp
+    test_system_runoff.cpp
+    test_dynwave_step.cpp
     # ADD NEW TEST SUITES TO EXISTING TOOLKIT TEST MODULE
 )
 
@@ -61,10 +70,16 @@ target_compile_features(
       cxx_generalized_initializers
 )
 
+target_include_directories(
+  test_solver
+    PRIVATE ../../src/outfile/include
+)
+
 target_link_libraries(
   test_solver
     PUBLIC
         swmm5
+        swmm-output
     PRIVATE
         boost_test_headers
 )

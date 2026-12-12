@@ -35,6 +35,7 @@
 extern  double*    OutflowLoad;   // exported pollutant mass load
 
 // Volumes (ft3) for a subcatchment over a time step declared in SUBCATCH.C
+extern double      VnonLidEvap;   // non-LID evaporation
 extern double      Vinfil;        // non-LID infiltration
 extern double      Vinflow;       // non-LID precip + snowmelt + runon + ponded water
 extern double      Voutflow;      // non-LID runoff to subcatchment's outlet
@@ -334,7 +335,9 @@ void findPondedLoads(int j, double tStep)
            wInfil,      // pollutant load lost to infiltration (mass)
            wOutflow,    // ponded water contribution to runoff load (mass)
            fullArea,    // full subcatchment area (ft2)
-           nonLidArea;  // non-LID area (ft2)
+           nonLidArea,  // non-LID area (ft2)
+           vPonded,     // ponded water volume at end of step (ft3)
+           wLeft;       // mass in the ponded water at end of step (mass)
 
     // --- subcatchment and non-LID areas
     if ( Subcatch[j].area == Subcatch[j].lidArea ) return;
@@ -384,8 +387,16 @@ void findPondedLoads(int j, double tStep)
             wOutflow -= bmpRemoval;
 
             // --- update ponded mass (using newly computed ponded depth)
-            Subcatch[j].pondedQual[p] = cPonded * subcatch_getDepth(j) * nonLidArea;
-            Subcatch[j].concPonded[p] = cPonded;  // (OWA Addition)
+            //     plus the mass evaporated water leaves behind, up to the
+            //     mass infiltration and runoff did not take
+            vPonded = subcatch_getDepth(j) * nonLidArea;
+            wLeft = cPonded * vPonded;
+            Subcatch[j].pondedQual[p] = wLeft +
+                MIN(cPonded * VnonLidEvap, MAX(0.0, wPonded - wLeft));
+            // --- (OWA Addition) concentration of the remaining ponded water
+            if ( vPonded > 0.0 )
+                Subcatch[j].concPonded[p] = Subcatch[j].pondedQual[p] / vPonded;
+            else Subcatch[j].concPonded[p] = cPonded;
             OutflowLoad[p] += wOutflow;
         }
     }

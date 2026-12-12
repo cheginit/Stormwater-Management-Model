@@ -169,7 +169,8 @@ void project_readInput()
 
         double durationDate = EndDate - StartDate;
         double durationTime = EndTime - StartTime;
-        TotalDuration = floor(durationDate * SECperDAY + durationTime * SECperDAY);
+        // --- 1 ms tolerance keeps floating-point error from dropping a second
+        TotalDuration = floor(durationDate * SECperDAY + durationTime * SECperDAY + 0.001);
         // #########################################################################
 
         // --- reporting step must be <= total duration

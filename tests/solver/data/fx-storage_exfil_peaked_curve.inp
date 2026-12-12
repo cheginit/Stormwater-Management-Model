@@ -1,0 +1,37 @@
+[TITLE]
+Exfiltration from a storage curve whose area decreases above its peak, beside a flat twin of the peak area
+
+[OPTIONS]
+FLOW_UNITS           CFS
+INFILTRATION         GREEN_AMPT
+FLOW_ROUTING         DYNWAVE
+START_DATE           01/01/2020
+START_TIME           00:00:00
+END_DATE             01/01/2020
+END_TIME             01:00:00
+REPORT_STEP          00:15:00
+ROUTING_STEP         0:00:30
+
+[STORAGE]
+;;Name  Elev  MaxDepth  InitDepth  Shape    Curve   SurDepth  Fevap  Psi  Ksat  IMD
+PEAK    10    4         3          TABULAR  PEAKED  0         0      4    0.5   0
+FLAT    10    4         3          TABULAR  FLAT    0         0      4    0.5   0
+
+[OUTFALLS]
+O_PEAK  0  FREE
+O_FLAT  0  FREE
+
+[CONDUITS]
+C_PEAK  PEAK  O_PEAK  100  0.01  3.9  0
+C_FLAT  FLAT  O_FLAT  100  0.01  3.9  0
+
+[XSECTIONS]
+C_PEAK  CIRCULAR  0.3  0  0  0  1
+C_FLAT  CIRCULAR  0.3  0  0  0  1
+
+[CURVES]
+PEAKED  Storage  0  100
+PEAKED           2  200
+PEAKED           4  100
+FLAT    Storage  0  200
+FLAT             4  200
