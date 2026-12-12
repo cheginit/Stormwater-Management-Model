@@ -58,6 +58,7 @@ const double ODETOL    = 0.0001;            // acceptable error for ODE solver
 //-----------------------------------------------------------------------------
 // Volumes (ft3) for a subcatchment over a time step
 double     Vevap;         // evaporation
+double     VnonLidEvap;   // non-LID evaporation
 double     Vpevap;        // pervious area evaporation
 double     Vinfil;        // non-LID infiltration
 double     Vinflow;       // non-LID precip + snowmelt + runon + ponded water
@@ -703,6 +704,7 @@ double subcatch_getRunoff(int j, double tStep)
         else           vImpervRunoff += subAreaRunoff * tStep;
         runoff += subAreaRunoff;
     }
+    VnonLidEvap = Vevap;
 
     // --- evaluate any LID treatment provided (updating Vevap,
     //     Vpevap, VlidInfil, VlidIn, VlidOut, & VlidDrain)

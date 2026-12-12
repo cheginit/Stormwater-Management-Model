@@ -68,10 +68,16 @@ target_compile_features(
       cxx_generalized_initializers
 )
 
+target_include_directories(
+  test_solver
+    PRIVATE ../../src/outfile/include
+)
+
 target_link_libraries(
   test_solver
     PUBLIC
         swmm5
+        swmm-output
     PRIVATE
         boost_test_headers
 )
