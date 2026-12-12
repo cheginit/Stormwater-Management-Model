@@ -678,6 +678,9 @@ double table_getStorageVolume(TTable *table, double x)
         // --- apply end area method to extrapolated area
         else v = v + (a1 + a) / 2.0 * (x - x1);
     }
+
+    // --- a single-entry curve has a constant area above its depth
+    else v = v + a1 * (x - x1);
     return v;
 }
 
