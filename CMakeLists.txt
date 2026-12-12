@@ -57,6 +57,7 @@ set(CONFIG_DIST  "cmake")
 option(BUILD_TESTS "Build component tests (requires Boost)" OFF)
 option(BUILD_DOCS "Build toolkit docs (requires Doxygen)" OFF)
 option(BUILD_DEF   "Builds library with def file interface" OFF)
+option(BUILD_LIBOMP "On macOS, build the LLVM OpenMP runtime from source instead of finding one" ON)
 
 # Added option to statically link libraries to address GitHub Ubuntu 20.04 symbol errors (issue #340)
 option(BUILD_SHARED_LIBS "Build using shared libraries" ON)
