@@ -2664,6 +2664,16 @@ double outlet_getInflow(int j)
     // --- otherwise use rating curve to compute flow
     Link[j].newDepth = head;
     Link[j].flowClass = SUBCRITICAL;
+
+    // --- dQ/dh of the rating curve (cfs/ft), used by the dynamic wave
+    //     node depth update when the node is surcharged
+    h1 = head * UCF(LENGTH);
+    if ( Outlet[k].qCurve >= 0 )
+        Link[j].dqdh = table_getSlope(&Curve[Outlet[k].qCurve], h1);
+    else
+        Link[j].dqdh = Outlet[k].qCoeff * Outlet[k].qExpon *
+                       pow(h1, Outlet[k].qExpon - 1.0);
+    Link[j].dqdh *= Link[j].setting * UCF(LENGTH) / UCF(FLOW);
     return dir * Link[j].setting * outlet_getFlow(k, head);
 }
 

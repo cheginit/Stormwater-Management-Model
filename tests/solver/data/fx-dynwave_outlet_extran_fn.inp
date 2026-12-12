@@ -1,0 +1,43 @@
+; Same as fx-dynwave_outlet_extran.inp with a functional outlet rating.
+[OPTIONS]
+FLOW_UNITS           CMS
+FLOW_ROUTING         DYNWAVE
+LINK_OFFSETS         DEPTH
+SURCHARGE_METHOD     EXTRAN
+START_DATE           01/01/2024
+START_TIME           00:00:00
+END_DATE             01/01/2024
+END_TIME             12:00:00
+REPORT_STEP          00:30:00
+ROUTING_STEP         5
+VARIABLE_STEP        0.75
+MAX_TRIALS           20
+MINIMUM_STEP         0.5
+
+[OUTFALLS]
+O1      -2     FREE
+
+[STORAGE]
+;;Name Elev MaxD InitD Shape Coeff Exp Const SurDepth Fevap
+S1     0    3    0     FUNCTIONAL 0 0 1000 10 0
+
+[OUTLETS]
+OL1     S1    O1   0   FUNCTIONAL/DEPTH 0.4 0.5  NO
+
+[CURVES]
+QCAP  Rating  0  0
+QCAP          1  0.4
+QCAP          30 2.0
+
+[INFLOWS]
+S1      FLOW  QIN
+
+[TIMESERIES]
+QIN 0:00 2.0
+QIN 1:00 2.0
+QIN 1:01 0.0
+QIN 12:00 0.0
+
+[REPORT]
+NODES ALL
+LINKS ALL
