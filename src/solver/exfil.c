@@ -182,8 +182,10 @@ double exfil_getLoss(TExfil* exfil, double tStep, double depth, double area)
     // --- find infiltration through sloped banks
     if ( depth > exfil->bankMinDepth )
     {
-        // --- get area of banks
-        area = MIN(area, exfil->bankMaxArea) - exfil->btmArea;
+        // --- get area of banks, which stays at its maximum above the depth
+        //     where the curve's area stops increasing
+        if ( depth > exfil->bankMaxDepth ) area = exfil->bankMaxArea;
+        area -= exfil->btmArea;
         if ( area > 0.0 )
         {
             // --- if infil. rate not a function of depth
