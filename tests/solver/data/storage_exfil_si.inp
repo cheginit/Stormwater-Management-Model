@@ -1,0 +1,60 @@
+[TITLE]
+Storage exfiltration under SI units: each analytical shape beside a TABULAR twin of the same area
+
+[OPTIONS]
+FLOW_UNITS           CMS
+INFILTRATION         GREEN_AMPT
+FLOW_ROUTING         DYNWAVE
+START_DATE           01/01/2020
+START_TIME           00:00:00
+REPORT_START_DATE    01/01/2020
+REPORT_START_TIME    00:00:00
+END_DATE             01/02/2020
+END_TIME             00:00:00
+DRY_STEP             01:00:00
+WET_STEP             00:05:00
+REPORT_STEP          01:00:00
+ROUTING_STEP         0:00:30
+
+[STORAGE]
+;;Name  Elev  MaxDepth  InitDepth  Shape        Params                  SurDepth  Fevap  Psi  Ksat  IMD
+FUN     10    3         2          FUNCTIONAL   0 0 100                 0         0      100  10    0.3
+FUN_T   10    3         2          TABULAR      FLAT100                 0         0      100  10    0.3
+CYL     10    3         2          CYLINDRICAL  10 10 0                 0         0      100  10    0.3
+CON     10    3         2          CONICAL      10 10 0                 0         0      100  10    0.3
+PYR     10    3         2          PYRAMIDAL    10 10 0                 0         0      100  10    0.3
+CIRC_T  10    3         2          TABULAR      FLAT_CIRCLE             0         0      100  10    0.3
+
+[CURVES]
+;;Name        Type     Depth  Area
+FLAT100       Storage  0      100
+FLAT100                3      100
+FLAT_CIRCLE   Storage  0      78.53981633974483
+FLAT_CIRCLE            3      78.53981633974483
+
+[OUTFALLS]
+;;Name  Elev  Type
+O_FUN  0  FREE
+O_FUN_T  0  FREE
+O_CYL  0  FREE
+O_CON  0  FREE
+O_PYR  0  FREE
+O_CIRC_T  0  FREE
+
+[CONDUITS]
+;;Name  From  To  Length  Roughness  InOffset  OutOffset
+C_FUN  FUN  O_FUN  100  0.01  2.5  0
+C_FUN_T  FUN_T  O_FUN_T  100  0.01  2.5  0
+C_CYL  CYL  O_CYL  100  0.01  2.5  0
+C_CON  CON  O_CON  100  0.01  2.5  0
+C_PYR  PYR  O_PYR  100  0.01  2.5  0
+C_CIRC_T  CIRC_T  O_CIRC_T  100  0.01  2.5  0
+
+[XSECTIONS]
+;;Link  Shape  Geom1  Geom2  Geom3  Geom4  Barrels
+C_FUN  CIRCULAR  0.3  0  0  0  1
+C_FUN_T  CIRCULAR  0.3  0  0  0  1
+C_CYL  CIRCULAR  0.3  0  0  0  1
+C_CON  CIRCULAR  0.3  0  0  0  1
+C_PYR  CIRCULAR  0.3  0  0  0  1
+C_CIRC_T  CIRCULAR  0.3  0  0  0  1
