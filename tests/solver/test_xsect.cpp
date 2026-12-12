@@ -17,6 +17,7 @@
 
 #define DATA_PATH_INP_RECT_ROUND "fx-xsect_rect_round.inp"
 #define DATA_PATH_INP_FORCE_MAIN "fx-xsect_force_main.inp"
+#define DATA_PATH_INP_CULVERT_MITERED "fx-xsect_culvert_mitered.inp"
 
 
 // Runs a model to its end and returns the final depth in conduit C1.
@@ -83,6 +84,28 @@ BOOST_AUTO_TEST_CASE(force_main_full_flow_matches_circular){
 
     maxFlows(DATA_PATH_INP_FORCE_MAIN, flow);
     BOOST_CHECK_CLOSE(flow[1], flow[0], 1.0);
+}
+
+// FHWA HDS-5 submerged inlet control: HW/D = c (Q/(A sqrt(D)))^2 + Y + Ks S,
+// with Ks = +0.7 for mitered inlets. For code 5 (c = 0.0463, Y = 0.75), a 2 ft
+// pipe, HW = 5 ft, and S = 0.05, Q = 27.04 cfs.
+BOOST_AUTO_TEST_CASE(mitered_culvert_inlet_control_flow){
+    int error, index;
+    double elapsedTime = 0.0;
+    SM_LinkStats stats;
+
+    BOOST_REQUIRE_EQUAL(0, swmm_open(DATA_PATH_INP_CULVERT_MITERED, DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    do
+    {
+        error = swmm_step(&elapsedTime);
+    }while (elapsedTime != 0 && !error);
+    BOOST_REQUIRE_EQUAL(0, error);
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_LINK, "C1", &index));
+    BOOST_REQUIRE_EQUAL(0, swmm_getLinkStats(index, &stats));
+    BOOST_CHECK_CLOSE(stats.maxFlow, 27.04, 0.5);
+    swmm_end();
+    swmm_close();
 }
 
 BOOST_AUTO_TEST_SUITE_END()

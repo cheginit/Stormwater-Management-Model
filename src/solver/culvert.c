@@ -201,12 +201,12 @@ double culvert_getInflow(int j, double q0, double h)
     culvert.yFull = culvert.xsect->yFull;
     culvert.ad = culvert.xsect->aFull * sqrt(culvert.yFull);
 
-    // --- slope correction factor (-7 for mitered inlets, 0.5 for others)
+    // --- slope correction factor (-0.7 for mitered inlets, 0.5 for others)
     switch (code)
     {
     case 5:
     case 37:
-    case 46: culvert.scf = -7.0 * Conduit[k].slope; break;
+    case 46: culvert.scf = -0.7 * Conduit[k].slope; break;
     default: culvert.scf = 0.5 * Conduit[k].slope;
     }
 
