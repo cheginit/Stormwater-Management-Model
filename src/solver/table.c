@@ -641,6 +641,9 @@ double table_getStorageVolume(TTable *table, double x)
         return (a1/x1) * x * x / 2.0;
     }
 
+    // --- volume at the first tabulated depth, as in table_getStorageDepth
+    v = a1 * x1 / 2.0;
+
     // --- otherwise traverse table entries until target depth is bracketed
     while (entry->next)
     {
