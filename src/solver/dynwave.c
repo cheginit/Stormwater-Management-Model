@@ -850,6 +850,8 @@ double getLinkStep(double tMin, int *minLink)
     int    i;                           // link index
     int    k;                           // conduit index
     double q;                           // conduit flow (cfs)
+    double a;                           // conduit flow area (ft2)
+    double w;                           // Preissmann slot width (ft)
     double t;                           // time step (sec)
     double tLink = tMin;                // critical link time step (sec)
 
@@ -858,18 +860,33 @@ double getLinkStep(double tMin, int *minLink)
     {
         if ( Link[i].type == CONDUIT )
         {
-            // --- skip conduits with negligible flow, area or Fr
             k = Link[i].subIndex;
             q = fabs(Link[i].newFlow) / Conduit[k].barrels;
-            if ( q <= FUDGE 
-            ||   Conduit[k].a1 <= FUDGE
-            ||   Link[i].froude <= 0.01 
-               ) continue;
+            w = 2.0 * MIN(Link[i].surfArea1, Link[i].surfArea2) /
+                Conduit[k].modLength;
 
-            // --- compute time step to satisfy Courant condition
-            t = Link[i].newVolume / Conduit[k].barrels / q;
-            t = t * Conduit[k].modLength / link_getLength(i);
-            t = t * Link[i].froude / (1.0 + Link[i].froude) * CourantFactor;
+            // --- w > 0 skips a fullState left stale by a dry or closed conduit
+            if ( SurchargeMethod == SLOT && Conduit[k].fullState == ALL_FULL
+            &&   !xsect_isOpen(Link[i].xsect.type) && w > 0.0 )
+            {
+                // --- wave speed sqrt(g*a/w), w = slot width of narrower half
+                a = Conduit[k].a1;
+                t = Conduit[k].modLength / (q / a + sqrt(GRAVITY * a / w)) *
+                    CourantFactor;
+            }
+            else
+            {
+                // --- skip conduits with negligible flow, area or Fr
+                if ( q <= FUDGE
+                ||   Conduit[k].a1 <= FUDGE
+                ||   Link[i].froude <= 0.01
+                   ) continue;
+
+                // --- compute time step to satisfy Courant condition
+                t = Link[i].newVolume / Conduit[k].barrels / q;
+                t = t * Conduit[k].modLength / link_getLength(i);
+                t = t * Link[i].froude / (1.0 + Link[i].froude) * CourantFactor;
+            }
 
             // --- update critical link time step
             if ( t < tLink )

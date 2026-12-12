@@ -55,6 +55,7 @@ set(
     test_infil.cpp
     test_quality_balance.cpp
     test_system_runoff.cpp
+    test_dynwave_step.cpp
     # ADD NEW TEST SUITES TO EXISTING TOOLKIT TEST MODULE
 )
 
