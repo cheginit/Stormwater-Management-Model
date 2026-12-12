@@ -966,15 +966,15 @@ double curvenum_getInfil(TCurveNum *infil, double tstep, double irate,
     // --- case of no rainfall
     else
     {
+        // --- inter-event time advances even while water stays ponded
+        infil->T += tstep;
+
         // --- if there is ponded water then use previous infil. rate
         if ( depth > MIN_TOTAL_DEPTH && infil->S > 0.0 )
         {
             f1 = infil->f;
             if ( f1*tstep > infil->S ) f1 = infil->S / tstep;
         }
-
-        // --- otherwise update inter-event time
-        else infil->T += tstep;
     }
 
     // --- if there is some infiltration

@@ -52,6 +52,7 @@ set(
     test_duration.cpp
     test_dynwave.cpp
     test_xsect.cpp
+    test_infil.cpp
     # ADD NEW TEST SUITES TO EXISTING TOOLKIT TEST MODULE
 )
 
