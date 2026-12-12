@@ -126,9 +126,7 @@ int inflow_readExtInflow(char* tok[], int ntoks)
         if ( basePat < 0 ) return error_setInpError(ERR_NAME, tok[7]);
     }
 
-    // --- include LperFT3 term in conversion factor for MASS_INFLOW
-    if ( type == MASS_INFLOW ) cf /= LperFT3;
-
+    // --- inflow_validate adds the LperFT3 term for MASS_INFLOW
     return(inflow_setExtInflow(j, param, type, tseries, basePat,
         cf, baseline, sf));
 }
