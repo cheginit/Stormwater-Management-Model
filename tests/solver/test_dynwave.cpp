@@ -8,6 +8,9 @@
 
 #include <boost/test/unit_test.hpp>
 
+#include <fstream>
+#include <string>
+
 #include "test_solver.hpp"
 
 // Runs the model to the end and keeps the project open for queries.
@@ -85,6 +88,46 @@ BOOST_FIXTURE_TEST_CASE(extran_functional_outlet_drains_closed_storage, FixtureO
     BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
     BOOST_CHECK_SMALL(flowErr, 5.0f);
     BOOST_CHECK_SMALL(finalDepth, 0.01);
+}
+
+// Returns the lines of the report table titled `title`.
+static std::string reportTable(const char *title)
+{
+    std::ifstream rpt(DATA_PATH_RPT);
+    std::string line, table;
+    bool inTable = false;
+    while (std::getline(rpt, line))
+    {
+        if (line.find(title) != std::string::npos)
+        {
+            inTable = true;
+            std::getline(rpt, line);  // closing asterisk rule
+            continue;
+        }
+        if (inTable && line.find_first_not_of(" \t\r") == std::string::npos) break;
+        if (inTable) table += line + "\n";
+    }
+    return table;
+}
+
+// The nonconverging-nodes table lists nodes that are checked for convergence,
+// including node 0, and no outfall.
+BOOST_AUTO_TEST_CASE(nonconverging_table_skips_outfalls_and_keeps_node_zero){
+    BOOST_REQUIRE_EQUAL(0, swmm_run("fx-dynwave_nonconverge.inp", DATA_PATH_RPT, DATA_PATH_OUT));
+
+    std::string table = reportTable("Most Frequent Nonconverging Nodes");
+    BOOST_CHECK(table.find("Node J1") != std::string::npos);
+    BOOST_CHECK(table.find("Node O1") == std::string::npos);
+}
+
+// Link 0 (C1) turns its flow at most steps, so the flow instability table
+// lists it.
+BOOST_AUTO_TEST_CASE(flow_instability_table_keeps_link_zero){
+    BOOST_REQUIRE_EQUAL(0, swmm_run("fx-dynwave_nonconverge.inp", DATA_PATH_RPT, DATA_PATH_OUT));
+
+    std::string table = reportTable("Highest Flow Instability Indexes");
+    BOOST_CHECK(table.find("Link C1") != std::string::npos);
+    BOOST_CHECK(table.find("All links are stable.") == std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

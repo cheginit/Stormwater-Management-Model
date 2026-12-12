@@ -268,7 +268,11 @@ void updateConvergenceStats()
     int i;
     NonConvergeCount++;
     for (i = 0; i < Nobjects[NODE]; i++)
+    {
+        // outfalls are never checked for convergence
+        if ( Node[i].type == OUTFALL ) continue;
         stats_updateConvergenceStats(i, Xnode[i].converged);
+    }
 }
 
 //=============================================================================
