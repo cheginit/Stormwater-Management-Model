@@ -135,16 +135,18 @@ void  exfil_initState(int k)
                 exfil->btmArea = Storage[k].a0;
                 if ( Storage[k].a2 == 0.0 )
                     exfil->btmArea +=Storage[k].a1;
+                exfil->btmArea /= UCF(LENGTH) * UCF(LENGTH);
                 exfil->bankMinDepth = 0.0;
                 exfil->bankMaxDepth = BIG;
                 exfil->bankMaxArea = BIG;
                 break;
 
-            // --- cylindrical, conical & prismatic shapes
+            // --- cylindrical, conical, paraboloid & prismatic shapes
             case CYLINDRICAL:
             case CONICAL:
+            case PARABOLOID:
             case PYRAMIDAL:
-                exfil->btmArea = Storage[k].a0;
+                exfil->btmArea = Storage[k].a0 / (UCF(LENGTH) * UCF(LENGTH));
                 exfil->bankMinDepth = 0.0;
                 exfil->bankMaxDepth = BIG;
                 exfil->bankMaxArea = BIG;

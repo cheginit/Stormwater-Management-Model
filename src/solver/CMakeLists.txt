@@ -10,7 +10,7 @@
 
 
 # If wheel build on Apple fetch and build OpenMP Library
-if (APPLE)
+if (APPLE AND BUILD_LIBOMP)
     include(
         ../../cmake/openmp.cmake
     )

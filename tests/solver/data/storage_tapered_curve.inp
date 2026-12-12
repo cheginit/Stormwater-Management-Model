@@ -1,0 +1,33 @@
+[TITLE]
+Storage curve whose area shrinks at its end, filled past the curve's last depth
+
+[OPTIONS]
+FLOW_UNITS           CMS
+FLOW_ROUTING         DYNWAVE
+START_DATE           01/01/2020
+START_TIME           00:00:00
+END_DATE             01/01/2020
+END_TIME             12:00:00
+REPORT_STEP          00:15:00
+ROUTING_STEP         0:00:10
+
+[STORAGE]
+;;Name  Elev  MaxDepth  InitDepth  Shape    Curve   SurDepth
+S       10    10        7.5        TABULAR  CLOSED  0
+
+[OUTFALLS]
+O1  0  FREE
+
+[CONDUITS]
+C1  S  O1  100  0.01  9.9  0
+
+[XSECTIONS]
+C1  CIRCULAR  0.05  0  0  0  1
+
+[INFLOWS]
+S  FLOW  ""  FLOW  1  1  0.05
+
+[CURVES]
+CLOSED  Storage  0  100
+CLOSED           4  200
+CLOSED           8  50

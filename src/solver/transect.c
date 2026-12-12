@@ -204,6 +204,10 @@ void  transect_validate(int j)
 
     // --- check for valid transect data
     if ( j < 0 || j >= Ntransects ) return;
+
+    // --- skip a transect already finished: a second pass would rescale
+    //     Nchannel and add its end stations again
+    if ( Transect[j].nTbl > 0 ) return;
     if ( Nstations < 2 ) 
     {
         report_writeErrorMsg(ERR_TRANSECT_TOO_FEW, Transect[j].ID);
@@ -257,6 +261,9 @@ void  transect_validate(int j)
 
     // --- save unadjusted main channel roughness 
     Transect[j].roughness = oldNchannel;
+
+    // --- a later NC line of zeros keeps this unadjusted roughness
+    Nchannel = oldNchannel;
 }
 
 //=============================================================================

@@ -584,6 +584,38 @@ double  table_getMaxY(TTable *table, double x)
 
 //=============================================================================
 
+double table_getStorageArea(TTable *table, double x)
+//
+//  Input:   table = pointer to a TTable structure
+//           x = a depth value
+//  Output:  returns a surface area
+//  Purpose: finds surface area for a given depth in a Storage Curve table.
+//
+//  Note:    past the last entry, an area that decreases with depth keeps
+//           decreasing until it reaches zero, as table_getStorageVolume
+//           assumes.
+//
+{
+    double x1, y1, s = 0.0;
+    TTableEntry* entry;
+
+    entry = table->firstEntry;
+    if (entry == NULL || x <= table->lastEntry->x)
+        return table_lookupEx(table, x);
+    x1 = entry->x;
+    y1 = entry->y;
+    while (entry->next)
+    {
+        entry = entry->next;
+        if (entry->x != x1) s = (entry->y - y1) / (entry->x - x1);
+        x1 = entry->x;
+        y1 = entry->y;
+    }
+    return MAX(0.0, y1 + s * (x - x1));
+}
+
+//=============================================================================
+
 double table_getStorageVolume(TTable *table, double x)
 //
 //  Input:   table = pointer to a TTable structure

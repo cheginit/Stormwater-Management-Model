@@ -522,6 +522,7 @@ double  table_inverseLookup(TTable* table, double y);
 
 double  table_getSlope(TTable *table, double x);
 double  table_getMaxY(TTable *table, double x);
+double  table_getStorageArea(TTable* table, double x);
 double  table_getStorageVolume(TTable* table, double x);
 double  table_getStorageDepth(TTable* table, double v);
 
