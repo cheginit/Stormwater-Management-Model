@@ -18,6 +18,7 @@
 #define DATA_PATH_INP_TRANSECT_LAST "transect_last_section.inp"
 #define DATA_PATH_INP_TRANSECT_ONE "transect_one_section.inp"
 #define DATA_PATH_INP_TRANSECT_TRAILING "transect_trailing_header.inp"
+#define DATA_PATH_INP_TRANSECT_SPLIT "transect_split_sections.inp"
 
 
 // Runs a model to its end and returns the maximum velocity in conduits C1 and C2.
@@ -66,6 +67,17 @@ BOOST_AUTO_TEST_CASE(trailing_header_matches_one_section){
     maxVelocities(DATA_PATH_INP_TRANSECT_TRAILING, trailing);
     BOOST_CHECK_CLOSE(trailing[0], one[0], 1.0e-6);
     BOOST_CHECK_CLOSE(trailing[1], one[1], 1.0e-6);
+}
+
+// Transects split over [TRANSECTS] sections get the same geometry and roughness
+// as in one section.
+BOOST_AUTO_TEST_CASE(split_sections_match_one_section){
+    double one[2], split[2];
+
+    maxVelocities(DATA_PATH_INP_TRANSECT_ONE, one);
+    maxVelocities(DATA_PATH_INP_TRANSECT_SPLIT, split);
+    BOOST_CHECK_CLOSE(split[0], one[0], 1.0e-6);
+    BOOST_CHECK_CLOSE(split[1], one[1], 1.0e-6);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

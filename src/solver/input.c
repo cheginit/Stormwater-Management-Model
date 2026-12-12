@@ -210,7 +210,7 @@ int input_readData()
                 // --- SPECIAL CASE FOR TRANSECTS
                 //     finish processing the last set of transect data
                 if ( sect == s_TRANSECT )
-                    transect_validate(Nobjects[TRANSECT]-1);
+                    transect_validate(Mobjects[TRANSECT]-1);
 
                 // --- begin a new input section
                 sect = newsect;
@@ -243,7 +243,7 @@ int input_readData()
 
     // --- finish the last transect when [TRANSECTS] ends the file
     if ( sect == s_TRANSECT )
-        transect_validate(Nobjects[TRANSECT]-1);
+        transect_validate(Mobjects[TRANSECT]-1);
 
     // --- check for errors
     if (errsum > 0)  ErrorCode = ERR_INPUT;
