@@ -49,6 +49,7 @@ set(
     test_transect.cpp
     test_topology.cpp
     test_nodes.cpp
+    test_duration.cpp
     # ADD NEW TEST SUITES TO EXISTING TOOLKIT TEST MODULE
 )
 

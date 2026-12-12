@@ -260,7 +260,7 @@ EXPORT_TOOLKIT int swmm_setSimulationDateTime(SM_TimePropety type, int year, int
                 StartDate = theDate;
                 StartTime = theTime;
                 StartDateTime = StartDate + StartTime;
-                TotalDuration = floor((EndDateTime - StartDateTime) * SECperDAY);
+                TotalDuration = floor((EndDateTime - StartDateTime) * SECperDAY + 0.001);
                 // --- convert total duration to milliseconds
                 TotalDuration *= 1000.0;
                 break;
@@ -269,7 +269,7 @@ EXPORT_TOOLKIT int swmm_setSimulationDateTime(SM_TimePropety type, int year, int
                 EndDate = theDate;
                 EndTime = theTime;
                 EndDateTime = EndDate + EndTime;
-                TotalDuration = floor((EndDateTime - StartDateTime) * SECperDAY);
+                TotalDuration = floor((EndDateTime - StartDateTime) * SECperDAY + 0.001);
                 // --- convert total duration to milliseconds
                 TotalDuration *= 1000.0;
                 break;
