@@ -551,7 +551,8 @@ void massbal_addToFinalStorage(int p, double w)
 //
 {
     if ( p < 0 || p >= Nobjects[POLLUT] ) return;
-    StepQualTotals[p].finalStorage += w;
+    // --- w is a mass: book it once in the run total
+    QualTotals[p].finalStorage += w;
 }
 
 //=============================================================================
@@ -613,7 +614,6 @@ void massbal_updateRoutingTotals(double tStep)
         QualTotals[j].outflow  += StepQualTotals[j].outflow * tStep;
         QualTotals[j].reacted  += StepQualTotals[j].reacted * tStep;
         QualTotals[j].seepLoss += StepQualTotals[j].seepLoss * tStep;
-        QualTotals[j].finalStorage += StepQualTotals[j].finalStorage;
     }
 
     for (j = 0; j < Nobjects[NODE]; j++)
