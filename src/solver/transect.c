@@ -261,6 +261,9 @@ void  transect_validate(int j)
 
     // --- save unadjusted main channel roughness 
     Transect[j].roughness = oldNchannel;
+
+    // --- a later NC line of zeros keeps this unadjusted roughness
+    Nchannel = oldNchannel;
 }
 
 //=============================================================================

@@ -19,6 +19,8 @@
 #define DATA_PATH_INP_TRANSECT_ONE "transect_one_section.inp"
 #define DATA_PATH_INP_TRANSECT_TRAILING "transect_trailing_header.inp"
 #define DATA_PATH_INP_TRANSECT_SPLIT "transect_split_sections.inp"
+#define DATA_PATH_INP_TRANSECT_EXPLICIT_N "transect_explicit_n.inp"
+#define DATA_PATH_INP_TRANSECT_INHERITED_N "transect_inherited_n.inp"
 
 
 // Runs a model to its end and returns the maximum velocity in conduits C1 and C2.
@@ -78,6 +80,16 @@ BOOST_AUTO_TEST_CASE(split_sections_match_one_section){
     maxVelocities(DATA_PATH_INP_TRANSECT_SPLIT, split);
     BOOST_CHECK_CLOSE(split[0], one[0], 1.0e-6);
     BOOST_CHECK_CLOSE(split[1], one[1], 1.0e-6);
+}
+
+// An NC line of zeros after a meandering transect keeps the roughness its NC
+// line gave, before the meander adjustment.
+BOOST_AUTO_TEST_CASE(zero_nc_keeps_unadjusted_roughness){
+    double explicitN[2], inheritedN[2];
+
+    maxVelocities(DATA_PATH_INP_TRANSECT_EXPLICIT_N, explicitN);
+    maxVelocities(DATA_PATH_INP_TRANSECT_INHERITED_N, inheritedN);
+    BOOST_CHECK_CLOSE(inheritedN[1], explicitN[1], 1.0e-6);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
