@@ -99,6 +99,7 @@ static double storage_getLosses(int j, double tStep);
 static int    divider_readParams(int j, int k, char* tok[], int ntoks);
 static void   divider_validate(int j);
 static double divider_getOutflow(int j, int link);
+static double divider_weirFlowUcf(void);
 
 
 //=============================================================================
@@ -1234,6 +1235,14 @@ int divider_readParams(int j, int k, char* tok[], int ntoks)
 
 //=============================================================================
 
+double divider_weirFlowUcf(void)
+//  Weir divider flow is in cfs (US) or cms (SI) whatever the flow units.
+{
+    return ( UnitSystem == US ) ? 1.0 : UCF(VOLUME);
+}
+
+//=============================================================================
+
 void  divider_validate(int j)
 //
 //  Input:   j = node index
@@ -1260,8 +1269,11 @@ void  divider_validate(int j)
         {
             // --- find flow when weir is full
             Divider[k].qMax = Divider[k].cWeir * pow(Divider[k].dhMax, 1.5)
-                              / UCF(FLOW);
-            if ( Divider[k].qMin > Divider[k].qMax )
+                              / divider_weirFlowUcf();
+
+            // --- the weir needs a flow range above its minimum flow
+            //     (the margin catches equal flows given in other units)
+            if ( Divider[k].qMin >= Divider[k].qMax * (1.0 - 1.0e-9) )
                 report_writeErrorMsg(ERR_WEIR_DIVIDER, Node[j].ID);
         }
     }
@@ -1320,7 +1332,7 @@ double divider_getOutflow(int j, int k)
             
             // --- otherwise use weir eqn.
             else qOut = Divider[i].cWeir *
-                        pow(f*Divider[i].dhMax, 1.5) / UCF(FLOW);
+                        pow(f*Divider[i].dhMax, 1.5) / divider_weirFlowUcf();
         }
         break;
 
