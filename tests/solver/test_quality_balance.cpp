@@ -23,6 +23,7 @@
 #define DATA_PATH_INP_PONDED_RAIN "fx-hydro_ponded_rain_evaporates.inp"
 #define DATA_PATH_INP_RAIN_QUALITY "fx-hydro_rain_quality_runoff.inp"
 #define DATA_PATH_INP_PONDED_INFIL "fx-hydro_ponded_infil_evaporates.inp"
+#define DATA_PATH_INP_MASS_INFLOW "fx-quality_mass_inflow.inp"
 
 
 // Returns the first "Continuity Error (%)" value after the table titled `title` in the report.
@@ -164,6 +165,33 @@ BOOST_AUTO_TEST_CASE(runoff_keeps_rain_concentration){
     SMO_freeMemory(runoff);
     SMO_freeMemory(conc);
     SMO_close(handle);
+}
+
+// A MASS inflow of 28.317 mg/s into a steady 1 cfs flow mixes to 1 mg/L, since
+// a cubic foot holds 28.317 L; the load is converted to internal units once.
+BOOST_AUTO_TEST_CASE(mass_inflow_is_converted_once){
+    int error, index, length;
+    double elapsedTime = 0.0;
+    double *qual = NULL;
+    double conc = 0.0;
+
+    BOOST_REQUIRE_EQUAL(0, swmm_open(DATA_PATH_INP_MASS_INFLOW, DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_NODE, const_cast<char *>("J1"), &index));
+    do
+    {
+        error = swmm_step(&elapsedTime);
+        if (elapsedTime != 0 && !error)
+        {
+            BOOST_REQUIRE_EQUAL(0, swmm_getNodePollut(index, SM_NODEQUAL, &qual, &length));
+            conc = qual[0];
+            swmm_freeMemory(qual);
+        }
+    }while (elapsedTime != 0 && !error);
+    BOOST_REQUIRE_EQUAL(0, error);
+    swmm_end();
+    swmm_close();
+    BOOST_CHECK_CLOSE(conc, 1.0, 0.01);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
