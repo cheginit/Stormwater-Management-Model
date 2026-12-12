@@ -5,6 +5,8 @@
 
 #define DATA_PATH_INP_WEIR_CFS "fx-nodes_weir_divider_cfs.inp"
 #define DATA_PATH_INP_WEIR_MGD "fx-nodes_weir_divider_mgd.inp"
+#define DATA_PATH_INP_TIDAL "fx-nodes_tidal_start_time.inp"
+#define DATA_PATH_INP_TIDAL_HOUR "fx-nodes_tidal_hour_of_day.inp"
 
 
 // Runs a divider model to its end and returns the share of the divider's
@@ -30,6 +32,26 @@ static double divertedFraction(const char *inp)
     return q2 / (q1 + q2);
 }
 
+// Runs a model to its end and returns the head at outfall O1.
+static double finalOutfallHead(const char *inp)
+{
+    int error, index;
+    double elapsedTime = 0.0, head = 0.0;
+
+    BOOST_REQUIRE_EQUAL(0, swmm_open(inp, DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    swmm_getObjectIndex(SM_NODE, "O1", &index);
+    do
+    {
+        error = swmm_step(&elapsedTime);
+        // the call that returns elapsedTime 0 still computes the final step
+        swmm_getNodeResult(index, SM_NODEHEAD, &head);
+    }while (elapsedTime != 0 && !error);
+    BOOST_REQUIRE_EQUAL(0, error);
+    swmm_end();
+    swmm_close();
+    return head;
+}
 
 BOOST_AUTO_TEST_SUITE(test_nodes)
 
@@ -62,6 +84,18 @@ BOOST_AUTO_TEST_CASE(weir_divider_is_flow_unit_independent){
 
     BOOST_CHECK_CLOSE(cfs, std::pow(0.5, 0.5), 0.1);
     BOOST_CHECK_CLOSE(mgd, cfs, 0.1);
+}
+
+// A tidal outfall reads its curve at the clock time, so a run that starts at 06:00
+// is at the 12:00 stage of the curve when it reaches 12:00.
+BOOST_AUTO_TEST_CASE(tidal_outfall_uses_clock_time){
+    BOOST_CHECK_CLOSE(finalOutfallHead(DATA_PATH_INP_TIDAL), 12.0, 0.01);
+}
+
+// The tidal curve's abscissa is the hour of the day, so a curve that starts at
+// hour 6 gives the 12:00 stage at 12:00.
+BOOST_AUTO_TEST_CASE(tidal_curve_abscissa_is_hour_of_day){
+    BOOST_CHECK_CLOSE(finalOutfallHead(DATA_PATH_INP_TIDAL_HOUR), 12.0, 0.01);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

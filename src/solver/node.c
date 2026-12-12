@@ -1453,7 +1453,7 @@ void outfall_setOutletDepth(int j, double yNorm, double yCrit, double z)
 //  Purpose: sets water depth at an outfall node.
 //
 {
-    double   x, y;                     // x,y values in table
+    double   x;                        // hour of the day
     double   yNew;                     // new depth above invert elev. (ft)
     double   stage;                    // water elevation at outfall (ft)
     int      k;                        // table index
@@ -1478,9 +1478,8 @@ void outfall_setOutletDepth(int j, double yNorm, double yCrit, double z)
 
       case TIDAL_OUTFALL:
         k = Outfall[i].tideCurve;
-        table_getFirstEntry(&Curve[k], &x, &y);
-        currentDate = NewRoutingTime / MSECperDAY;
-        x += ( currentDate - floor(currentDate) ) * 24.0;
+        currentDate = StartDateTime + NewRoutingTime / MSECperDAY;
+        x = ( currentDate - floor(currentDate) ) * 24.0;
         stage = table_lookup(&Curve[k], x) / UCF(LENGTH);
         break;
 
