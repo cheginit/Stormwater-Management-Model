@@ -45,6 +45,7 @@ set(
     test_inlets_and_drains.cpp
     test_toolkit_hotstart.cpp
     test_exfil.cpp
+    test_storage.cpp
     # ADD NEW TEST SUITES TO EXISTING TOOLKIT TEST MODULE
 )
 

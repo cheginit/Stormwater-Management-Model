@@ -1015,7 +1015,7 @@ double storage_getSurfArea(int j, double d)
         case TABULAR:
             i = Storage[k].aCurve;
             if (i >= 0)
-                area = table_lookupEx(&Curve[i], d*UCF(LENGTH));
+                area = table_getStorageArea(&Curve[i], d*UCF(LENGTH));
             break;
 
         // --- for FUNCTIONAL relation, evaluate a0 + a1*d^a2
