@@ -16,6 +16,7 @@
 #include "test_solver.hpp"
 
 #define DATA_PATH_INP_RECT_ROUND "fx-xsect_rect_round.inp"
+#define DATA_PATH_INP_FORCE_MAIN "fx-xsect_force_main.inp"
 
 
 // Runs a model to its end and returns the final depth in conduit C1.
@@ -39,6 +40,33 @@ double finalDepthC1(const char *inp)
 }
 
 
+// Runs a model to its end and returns the maximum flow in conduits C1 and C2.
+void maxFlows(const char *inp, double flow[2])
+{
+    int error, index;
+    double elapsedTime = 0.0;
+    SM_LinkStats stats;
+    char id[3] = "C1";
+
+    BOOST_REQUIRE_EQUAL(0, swmm_open(inp, DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    do
+    {
+        error = swmm_step(&elapsedTime);
+    }while (elapsedTime != 0 && !error);
+    BOOST_REQUIRE_EQUAL(0, error);
+    for (int i = 0; i < 2; i++)
+    {
+        id[1] = '1' + i;
+        BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_LINK, id, &index));
+        BOOST_REQUIRE_EQUAL(0, swmm_getLinkStats(index, &stats));
+        flow[i] = stats.maxFlow;
+    }
+    swmm_end();
+    swmm_close();
+}
+
+
 BOOST_AUTO_TEST_SUITE(test_xsect)
 
 // 1.3859 cfs is the Manning flow of a 1 ft radius circular segment 0.5 ft
@@ -46,6 +74,15 @@ BOOST_AUTO_TEST_SUITE(test_xsect)
 // carries it at 0.5 ft.
 BOOST_AUTO_TEST_CASE(rect_round_circular_bottom_hydraulic_radius){
     BOOST_CHECK_CLOSE(finalDepthC1(DATA_PATH_INP_RECT_ROUND), 0.5, 2.0);
+}
+
+// With kinematic wave routing a force main is a Manning pipe, so it carries
+// the same full flow as a circular conduit of equal size, slope, and n.
+BOOST_AUTO_TEST_CASE(force_main_full_flow_matches_circular){
+    double flow[2];
+
+    maxFlows(DATA_PATH_INP_FORCE_MAIN, flow);
+    BOOST_CHECK_CLOSE(flow[1], flow[0], 1.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
