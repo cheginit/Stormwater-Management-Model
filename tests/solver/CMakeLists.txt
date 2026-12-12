@@ -47,6 +47,7 @@ set(
     test_exfil.cpp
     test_storage.cpp
     test_transect.cpp
+    test_topology.cpp
     # ADD NEW TEST SUITES TO EXISTING TOOLKIT TEST MODULE
 )
 

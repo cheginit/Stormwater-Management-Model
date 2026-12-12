@@ -1,0 +1,34 @@
+[OPTIONS]
+FLOW_UNITS           CFS
+FLOW_ROUTING         DYNWAVE
+LINK_OFFSETS         DEPTH
+START_DATE           01/01/2024
+START_TIME           00:00:00
+END_DATE             01/01/2024
+END_TIME             06:00:00
+REPORT_STEP          00:05:00
+ROUTING_STEP         0:00:05
+
+[JUNCTIONS]
+J1      20    10
+J3      5     10
+
+[OUTFALLS]
+O4      0     FREE
+
+[STORAGE]
+S2      10    10        0          FUNCTIONAL  1000   0      0
+
+[CONDUITS]
+C1      S2    J1   400     0.013  0      0
+C3      J3    O4   400     0.013  0      0
+
+[PUMPS]
+P2      S2    J3   *      ON
+
+[XSECTIONS]
+C1      CIRCULAR  1.5  0  0  0  1
+C3      CIRCULAR  1.5  0  0  0  1
+
+[INFLOWS]
+J1      FLOW  ""  FLOW  1.0  1.0  2.0

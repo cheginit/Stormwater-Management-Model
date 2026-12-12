@@ -81,11 +81,9 @@ void toposort_sortLinks(int sortedLinks[])
             //     count for downstream node, otherwise increment count
             //     for upstream node
             n = Link[i].node1;
-            if ( Link[i].direction < 0 ) n = Link[i].node2;
             if ( Node[n].type == OUTFALL )
             {
-                if ( Link[i].direction < 0 ) n = Link[i].node1;
-                else n = Link[i].node2;
+                n = Link[i].node2;
                 Node[n].degree++;
             }
             else Node[n].degree++;
@@ -503,7 +501,6 @@ void checkDummyLinks()
     for ( i = 0; i < Nobjects[LINK]; i++ )
     {
         j = Link[i].node2;
-        if ( Link[i].direction < 0 ) j = Link[i].node1;
         if ( (Link[i].type == CONDUIT && Link[i].xsect.type == DUMMY) ||
              (Link[i].type == PUMP &&
               Pump[Link[i].subIndex].type == IDEAL_PUMP) )
