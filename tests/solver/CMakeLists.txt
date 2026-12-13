@@ -57,6 +57,7 @@ set(
     test_system_runoff.cpp
     test_dynwave_step.cpp
     test_snow.cpp
+    test_paths.cpp
     fill_malloc.c
     # ADD NEW TEST SUITES TO EXISTING TOOLKIT TEST MODULE
 )

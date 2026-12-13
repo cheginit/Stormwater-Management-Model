@@ -74,6 +74,7 @@
   #include <direct.h>
   #include <errno.h>
 #else
+  #include <limits.h>
   #include <unistd.h>
 #endif
 #ifdef EXH
@@ -1644,14 +1645,16 @@ void getAbsolutePath(const char* fname, char* absPath, size_t size)
         #ifdef WINDOWS
             GetFullPathName((LPCSTR)fname, (DWORD)size, (LPSTR)absPath, NULL);
         #else
-            realpath(fname, absPath);
+            // --- realpath needs a PATH_MAX buffer, longer than absPath
+            char fullPath[PATH_MAX];
+            if ( realpath(fname, fullPath) ) sstrncpy(absPath, fullPath, size - 1);
         #endif
     }
 
     // --- otherwise copy fname to absPath
     else
     {
-        sstrncpy(absPath, fname, strlen(fname));
+        sstrncpy(absPath, fname, size - 1);
     }
 
     // --- trim file name portion of absPath
