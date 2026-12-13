@@ -78,10 +78,9 @@ if(BUILD_TESTS)
 endif()
 
 
-# Create install rules for vcruntime.dll, msvcp.dll, vcomp.dll etc.
-if(OpenMP_FOUND)
-    set(CMAKE_INSTALL_OPENMP_LIBRARIES TRUE)
-endif()
+# Create install rules for vcruntime.dll, msvcp.dll, vcomp.dll etc. The solver always links
+# OpenMP, and find_package(OpenMP) runs in src/solver, whose results stay in that scope.
+set(CMAKE_INSTALL_OPENMP_LIBRARIES TRUE)
 include(InstallRequiredSystemLibraries)
 
 
