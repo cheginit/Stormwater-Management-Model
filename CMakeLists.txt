@@ -57,7 +57,7 @@ set(CONFIG_DIST  "cmake")
 option(BUILD_TESTS "Build component tests (requires Boost)" OFF)
 option(BUILD_DOCS "Build toolkit docs (requires Doxygen)" OFF)
 option(BUILD_DEF   "Builds library with def file interface" OFF)
-option(BUILD_LIBOMP "On macOS, build the LLVM OpenMP runtime from source instead of finding one" ON)
+option(BUILD_LIBOMP "On macOS, build the LLVM OpenMP runtime from source instead of finding one" OFF)
 
 # Added option to statically link libraries to address GitHub Ubuntu 20.04 symbol errors (issue #340)
 option(BUILD_SHARED_LIBS "Build using shared libraries" ON)
@@ -78,10 +78,9 @@ if(BUILD_TESTS)
 endif()
 
 
-# Create install rules for vcruntime.dll, msvcp.dll, vcomp.dll etc.
-if(OpenMP_FOUND)
-    set(CMAKE_INSTALL_OPENMP_LIBRARIES TRUE)
-endif()
+# Create install rules for vcruntime.dll, msvcp.dll, vcomp.dll etc. The solver always links
+# OpenMP, and find_package(OpenMP) runs in src/solver, whose results stay in that scope.
+set(CMAKE_INSTALL_OPENMP_LIBRARIES TRUE)
 include(InstallRequiredSystemLibraries)
 
 

@@ -12,7 +12,7 @@
 #  OpenMP library now builds for Xcode generator.
 #
 # All sources were obtained directly from the LLVM releases on github
-# See license-llvm-openmp.txt for the corresponding license and
+# The install puts their license in licenses/LICENSE-llvm-openmp.txt; see
 # https://openmp.llvm.org/ for details on the OpenMP run-time.
 #
 
@@ -62,6 +62,16 @@ set(
 FetchContent_MakeAvailable(
     llvm_cmake
     OpenMP
+)
+
+# The built libomp ships with the solver, so its license does too.
+install(
+    FILES
+        ${openmp_SOURCE_DIR}/LICENSE.TXT
+    DESTINATION
+        licenses
+    RENAME
+        LICENSE-llvm-openmp.txt
 )
 
 target_compile_options(
