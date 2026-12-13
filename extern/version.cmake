@@ -36,8 +36,10 @@ if(GEN_VER_HEADER)
         ../../extern/version.h.in version.h
     )
 
-    file(COPY ${CMAKE_CURRENT_BINARY_DIR}/version.h
-        DESTINATION ${CMAKE_CURRENT_SOURCE_DIR}/
-    )
+    # A copy left in the source tree would shadow the generated header.
+    file(REMOVE ${CMAKE_CURRENT_SOURCE_DIR}/version.h)
+    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/version.h)
+        message(FATAL_ERROR "Cannot remove ${CMAKE_CURRENT_SOURCE_DIR}/version.h")
+    endif()
 
 endif()
