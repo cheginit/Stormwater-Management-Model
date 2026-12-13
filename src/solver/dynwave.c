@@ -694,8 +694,9 @@ void setNodeDepth(int i, double dt)
         else isSurcharged = (yCrown > 0.0 && yLast > yCrown);
     }
 
-    // --- if node not surcharged, base depth change on surface area        
-    if (!isSurcharged)
+    // --- if node not surcharged, or a surcharged storage unit whose links
+    //     give no head response, base depth change on surface area
+    if (!isSurcharged || (Node[i].type == STORAGE && Xnode[i].sumdqdh == 0.0))
     {
         dy = dV / surfArea;
         yNew = yOld + dy;

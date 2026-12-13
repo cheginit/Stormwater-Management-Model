@@ -57,6 +57,10 @@ struct FixtureNoLinks : FixtureDynwaveRun {
     FixtureNoLinks() : FixtureDynwaveRun("fx-routing_no_links.inp") {}
 };
 
+struct FixtureOutletFlat : FixtureOutletExtran {
+    FixtureOutletFlat() : FixtureOutletExtran("fx-dynwave_outlet_extran_flat.inp") {}
+};
+
 struct FixtureOutletTabular : FixtureOutletExtran {
     FixtureOutletTabular() : FixtureOutletExtran("fx-dynwave_outlet_extran.inp") {}
 };
@@ -92,6 +96,16 @@ BOOST_FIXTURE_TEST_CASE(model_without_links_routes_flow, FixtureNoLinks){
 
     BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
     BOOST_CHECK_SMALL(flowErr, 1.0f);
+}
+
+// An outlet rating flat at the surcharged head gives no head response, so the
+// storage unit's depth follows its volume and the unit drains.
+BOOST_FIXTURE_TEST_CASE(extran_flat_outlet_drains_closed_storage, FixtureOutletFlat){
+    float runoffErr, flowErr, qualErr;
+
+    BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
+    BOOST_CHECK_SMALL(flowErr, 5.0f);
+    BOOST_CHECK_SMALL(finalDepth, 0.01);
 }
 
 BOOST_FIXTURE_TEST_CASE(extran_functional_outlet_drains_closed_storage, FixtureOutletFunctional){
