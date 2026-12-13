@@ -13,7 +13,7 @@
 set(SWMM_OUT_PUBLIC_HEADERS
     include/swmm_output.h
     include/swmm_output_enums.h
-    include/swmm_output_export.h
+    ${CMAKE_CURRENT_BINARY_DIR}/swmm_output_export.h
 )
 
 
@@ -27,6 +27,7 @@ add_library(swmm-output
 target_include_directories(swmm-output
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
         $<INSTALL_INTERFACE:${INCLUDE_DIST}>
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/..
@@ -40,9 +41,11 @@ generate_export_header(swmm-output
     STATIC_DEFINE SHARED_EXPORTS_BUILT_AS_STATIC
 )
 
-file(COPY ${CMAKE_CURRENT_BINARY_DIR}/swmm_output_export.h
-    DESTINATION ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
+# A copy left in the source tree would shadow the generated header.
+file(REMOVE ${CMAKE_CURRENT_SOURCE_DIR}/include/swmm_output_export.h)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/include/swmm_output_export.h)
+    message(FATAL_ERROR "Cannot remove ${CMAKE_CURRENT_SOURCE_DIR}/include/swmm_output_export.h")
+endif()
 
 
 set_target_properties(swmm-output

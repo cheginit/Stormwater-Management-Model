@@ -34,6 +34,7 @@ set(SWMM_PUBLIC_HEADERS
     include/toolkit.h
     include/toolkit_enums.h
     include/toolkit_structs.h
+    ${CMAKE_CURRENT_BINARY_DIR}/toolkit_export.h
 )
 
 file(GLOB
@@ -91,6 +92,7 @@ target_link_libraries(swmm5
 target_include_directories(swmm5
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
         $<INSTALL_INTERFACE:${INCLUDE_DIST}>
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/..
@@ -104,9 +106,11 @@ generate_export_header(swmm5
     STATIC_DEFINE SHARED_EXPORTS_BUILT_AS_STATIC
 )
 
-file(COPY ${CMAKE_CURRENT_BINARY_DIR}/toolkit_export.h
-    DESTINATION ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
+# A copy left in the source tree would shadow the generated header.
+file(REMOVE ${CMAKE_CURRENT_SOURCE_DIR}/include/toolkit_export.h)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/include/toolkit_export.h)
+    message(FATAL_ERROR "Cannot remove ${CMAKE_CURRENT_SOURCE_DIR}/include/toolkit_export.h")
+endif()
 
 if(APPLE)
     set(LIB_ROOT "@loader_path")
