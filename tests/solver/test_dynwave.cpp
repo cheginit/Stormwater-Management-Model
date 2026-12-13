@@ -53,6 +53,10 @@ struct FixtureOutletExtran {
     ~FixtureOutletExtran() { swmm_close(); }
 };
 
+struct FixtureNoLinks : FixtureDynwaveRun {
+    FixtureNoLinks() : FixtureDynwaveRun("fx-routing_no_links.inp") {}
+};
+
 struct FixtureOutletTabular : FixtureOutletExtran {
     FixtureOutletTabular() : FixtureOutletExtran("fx-dynwave_outlet_extran.inp") {}
 };
@@ -80,6 +84,14 @@ BOOST_FIXTURE_TEST_CASE(extran_tabular_outlet_drains_closed_storage, FixtureOutl
     BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
     BOOST_CHECK_SMALL(flowErr, 5.0f);
     BOOST_CHECK_SMALL(finalDepth, 0.01);
+}
+
+// A storage unit with no links still routes its inflow and seepage.
+BOOST_FIXTURE_TEST_CASE(model_without_links_routes_flow, FixtureNoLinks){
+    float runoffErr, flowErr, qualErr;
+
+    BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
+    BOOST_CHECK_SMALL(flowErr, 1.0f);
 }
 
 BOOST_FIXTURE_TEST_CASE(extran_functional_outlet_drains_closed_storage, FixtureOutletFunctional){

@@ -410,8 +410,9 @@ int  routeFlow(int routingModel, double routingStep)
     for (j = 0; j < Nobjects[NODE]; j++)
         node_initFlows(j, routingStep);
 
-    // --- route flow through the drainage network
-    if ( Nobjects[LINK] > 0 )
+    // --- route flow through the drainage network; a model of nodes alone
+    //     still routes their inflow and seepage
+    if ( Nobjects[LINK] > 0 || Nobjects[NODE] > 0 )
     {
         stepCount = flowrout_execute(SortedLinks, routingModel, routingStep);
     }
