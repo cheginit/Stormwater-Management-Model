@@ -10,6 +10,9 @@ END_TIME             06:00:00
 REPORT_STEP          00:30:00
 ROUTING_STEP         5
 
+[OUTFALLS]
+O1  -5  FREE
+
 [STORAGE]
 ;;Name Elev MaxD InitD Shape Coeff Exp Const SurDepth Fevap Psi Ksat IMD
 S1     0    10   0     FUNCTIONAL 0 0 1000 0 0 4 1.0 0.3
@@ -25,6 +28,3 @@ QIN 6:00 0.0
 
 [REPORT]
 NODES ALL
-
-[OUTFALLS]
-O1  -5  FREE
