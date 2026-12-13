@@ -31,6 +31,18 @@ if(GEN_VER_HEADER)
         TIMESTAMP BUILD_ID UTC
     )
 
+    # Semantic version build metadata names the distribution that built the solver.
+    set(SWMM_BUILD_TAG "" CACHE STRING
+        "Appended to the version after a +, such as swmmer.0.3.0")
+    if(SWMM_BUILD_TAG STREQUAL "")
+        set(SWMM_SEMVER "${swmm-solver_VERSION}")
+    elseif(SWMM_BUILD_TAG MATCHES "^[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*$")
+        set(SWMM_SEMVER "${swmm-solver_VERSION}+${SWMM_BUILD_TAG}")
+    else()
+        message(FATAL_ERROR
+            "SWMM_BUILD_TAG takes dot-separated [0-9A-Za-z-] identifiers: ${SWMM_BUILD_TAG}")
+    endif()
+
     # Configure the version header
     configure_file(
         ../../extern/version.h.in version.h

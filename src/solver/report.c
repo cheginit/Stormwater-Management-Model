@@ -227,7 +227,7 @@ void report_writeLogo()
 //
 // OWA manages model version differently from EPA SWMM. 
 {
-    fprintf(Frpt.file, FMT08);
+    fprintf(Frpt.file, FMT08, VERSION);
 	sprintf(Msg, \
 		"\n  PYSWMM TOOLKIT API - VERSION v%s (%.10s)", 
         TOOLKIT_VERSION, BUILD_ID);

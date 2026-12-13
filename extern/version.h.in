@@ -18,7 +18,7 @@
 #define PROJECT             "SWMM"
 #define ORGANIZATION        "Open_Water_Analytics"
 
-#define VERSION             "@swmm-solver_VERSION@"
+#define VERSION             "@SWMM_SEMVER@"
 #define VERSION_MAJOR       @swmm-solver_VERSION_MAJOR@
 #define VERSION_MINOR       @swmm-solver_VERSION_MINOR@
 #define VERSION_PATCH       @swmm-solver_VERSION_PATCH@
