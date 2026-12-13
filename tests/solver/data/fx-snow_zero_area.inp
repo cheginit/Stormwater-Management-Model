@@ -1,0 +1,53 @@
+[TITLE]
+A fully impervious subcatchment with no plowable area: its pervious and plowable
+snow surfaces have zero area, so their melt values are never set by plowing.
+Day 1 at 20 F snows; day 2 at 50 F melts.
+
+[OPTIONS]
+FLOW_UNITS           CFS
+INFILTRATION         HORTON
+FLOW_ROUTING         KINWAVE
+START_DATE           01/01/2024
+START_TIME           00:00:00
+REPORT_START_DATE    01/01/2024
+REPORT_START_TIME    00:00:00
+END_DATE             01/03/2024
+END_TIME             00:00:00
+REPORT_STEP          01:00:00
+WET_STEP             00:05:00
+DRY_STEP             01:00:00
+ROUTING_STEP         0:00:30
+
+[TEMPERATURE]
+TIMESERIES T1
+SNOWMELT   34  0.5  0.6  0.0  50.0  0.0
+
+[RAINGAGES]
+RG1  INTENSITY  1:00  1.0  TIMESERIES  R1
+
+[SUBCATCHMENTS]
+;;Name  Gage  Outlet  Area  %Imperv  Width  %Slope  CurbLen  SnowPack
+S1      RG1   O1      10    100      500    1       0        SP1
+
+[SUBAREAS]
+S1  0.01  0.1  0.05  0.05  0  OUTLET
+
+[INFILTRATION]
+S1  3.0  0.5  4  7  0
+
+[SNOWPACKS]
+SP1  PLOWABLE    0.001  0.001  32.0  0.10  0.00  0.00  0.0
+SP1  IMPERVIOUS  0.001  0.001  32.0  0.10  0.00  0.00  0.00
+SP1  PERVIOUS    0.001  0.001  32.0  0.10  0.00  0.00  0.00
+
+[OUTFALLS]
+O1  0  FREE
+
+[TIMESERIES]
+R1  01/01/2024  00:00  0.2
+R1  01/01/2024  12:00  0.0
+R1  01/03/2024  00:00  0.0
+T1  01/01/2024  00:00  20
+T1  01/01/2024  23:00  20
+T1  01/02/2024  00:00  50
+T1  01/03/2024  00:00  50
