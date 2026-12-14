@@ -1,0 +1,239 @@
+[TITLE]
+Every standard arch pipe size code, and a custom arch with the rise and span of size code 18
+
+[OPTIONS]
+FLOW_UNITS           CFS
+FLOW_ROUTING         DYNWAVE
+START_DATE           01/01/2020
+START_TIME           00:00:00
+END_DATE             01/01/2020
+END_TIME             00:05:00
+REPORT_STEP          00:05:00
+ROUTING_STEP         30
+ALLOW_PONDING        NO
+
+[JUNCTIONS]
+;;Name  Elev  MaxDepth  InitDepth  SurDepth  Aponded
+J1      10    15        0          0         0
+J2      9     15        0          0         0
+
+[OUTFALLS]
+;;Name  Elev  Type
+O1      0     FREE
+
+[CONDUITS]
+;;Name  From  To  Length  Roughness  InOffset  OutOffset  InitFlow
+OUT     J2    O1  100     0.013      0         0          0
+A1      J1    J2  100     0.024      0         0          0
+A2      J1    J2  100     0.024      0         0          0
+A3      J1    J2  100     0.024      0         0          0
+A4      J1    J2  100     0.024      0         0          0
+A5      J1    J2  100     0.024      0         0          0
+A6      J1    J2  100     0.024      0         0          0
+A7      J1    J2  100     0.024      0         0          0
+A8      J1    J2  100     0.024      0         0          0
+A9      J1    J2  100     0.024      0         0          0
+A10     J1    J2  100     0.024      0         0          0
+A11     J1    J2  100     0.024      0         0          0
+A12     J1    J2  100     0.024      0         0          0
+A13     J1    J2  100     0.024      0         0          0
+A14     J1    J2  100     0.024      0         0          0
+A15     J1    J2  100     0.024      0         0          0
+A16     J1    J2  100     0.024      0         0          0
+A17     J1    J2  100     0.024      0         0          0
+A18     J1    J2  100     0.024      0         0          0
+A19     J1    J2  100     0.024      0         0          0
+A20     J1    J2  100     0.024      0         0          0
+A21     J1    J2  100     0.024      0         0          0
+A22     J1    J2  100     0.024      0         0          0
+A23     J1    J2  100     0.024      0         0          0
+A24     J1    J2  100     0.024      0         0          0
+A25     J1    J2  100     0.024      0         0          0
+A26     J1    J2  100     0.024      0         0          0
+A27     J1    J2  100     0.024      0         0          0
+A28     J1    J2  100     0.024      0         0          0
+A29     J1    J2  100     0.024      0         0          0
+A30     J1    J2  100     0.024      0         0          0
+A31     J1    J2  100     0.024      0         0          0
+A32     J1    J2  100     0.024      0         0          0
+A33     J1    J2  100     0.024      0         0          0
+A34     J1    J2  100     0.024      0         0          0
+A35     J1    J2  100     0.024      0         0          0
+A36     J1    J2  100     0.024      0         0          0
+A37     J1    J2  100     0.024      0         0          0
+A38     J1    J2  100     0.024      0         0          0
+A39     J1    J2  100     0.024      0         0          0
+A40     J1    J2  100     0.024      0         0          0
+A41     J1    J2  100     0.024      0         0          0
+A42     J1    J2  100     0.024      0         0          0
+A43     J1    J2  100     0.024      0         0          0
+A44     J1    J2  100     0.024      0         0          0
+A45     J1    J2  100     0.024      0         0          0
+A46     J1    J2  100     0.024      0         0          0
+A47     J1    J2  100     0.024      0         0          0
+A48     J1    J2  100     0.024      0         0          0
+A49     J1    J2  100     0.024      0         0          0
+A50     J1    J2  100     0.024      0         0          0
+A51     J1    J2  100     0.024      0         0          0
+A52     J1    J2  100     0.024      0         0          0
+A53     J1    J2  100     0.024      0         0          0
+A54     J1    J2  100     0.024      0         0          0
+A55     J1    J2  100     0.024      0         0          0
+A56     J1    J2  100     0.024      0         0          0
+A57     J1    J2  100     0.024      0         0          0
+A58     J1    J2  100     0.024      0         0          0
+A59     J1    J2  100     0.024      0         0          0
+A60     J1    J2  100     0.024      0         0          0
+A61     J1    J2  100     0.024      0         0          0
+A62     J1    J2  100     0.024      0         0          0
+A63     J1    J2  100     0.024      0         0          0
+A64     J1    J2  100     0.024      0         0          0
+A65     J1    J2  100     0.024      0         0          0
+A66     J1    J2  100     0.024      0         0          0
+A67     J1    J2  100     0.024      0         0          0
+A68     J1    J2  100     0.024      0         0          0
+A69     J1    J2  100     0.024      0         0          0
+A70     J1    J2  100     0.024      0         0          0
+A71     J1    J2  100     0.024      0         0          0
+A72     J1    J2  100     0.024      0         0          0
+A73     J1    J2  100     0.024      0         0          0
+A74     J1    J2  100     0.024      0         0          0
+A75     J1    J2  100     0.024      0         0          0
+A76     J1    J2  100     0.024      0         0          0
+A77     J1    J2  100     0.024      0         0          0
+A78     J1    J2  100     0.024      0         0          0
+A79     J1    J2  100     0.024      0         0          0
+A80     J1    J2  100     0.024      0         0          0
+A81     J1    J2  100     0.024      0         0          0
+A82     J1    J2  100     0.024      0         0          0
+A83     J1    J2  100     0.024      0         0          0
+A84     J1    J2  100     0.024      0         0          0
+A85     J1    J2  100     0.024      0         0          0
+A86     J1    J2  100     0.024      0         0          0
+A87     J1    J2  100     0.024      0         0          0
+A88     J1    J2  100     0.024      0         0          0
+A89     J1    J2  100     0.024      0         0          0
+A90     J1    J2  100     0.024      0         0          0
+A91     J1    J2  100     0.024      0         0          0
+A92     J1    J2  100     0.024      0         0          0
+A93     J1    J2  100     0.024      0         0          0
+A94     J1    J2  100     0.024      0         0          0
+A95     J1    J2  100     0.024      0         0          0
+A96     J1    J2  100     0.024      0         0          0
+A97     J1    J2  100     0.024      0         0          0
+A98     J1    J2  100     0.024      0         0          0
+A99     J1    J2  100     0.024      0         0          0
+A100    J1    J2  100     0.024      0         0          0
+A101    J1    J2  100     0.024      0         0          0
+A102    J1    J2  100     0.024      0         0          0
+CX      J1    J2  100     0.024      0         0          0
+
+[XSECTIONS]
+;;Link  Shape  Geom1   Geom2   Geom3  Geom4  Barrels
+OUT     CIRCULAR 20    0       0      0      1
+A1      ARCH   1       0       0      0      1
+A2      ARCH   2       0       0      0      1
+A3      ARCH   3       0       0      0      1
+A4      ARCH   4       0       0      0      1
+A5      ARCH   5       0       0      0      1
+A6      ARCH   6       0       0      0      1
+A7      ARCH   7       0       0      0      1
+A8      ARCH   8       0       0      0      1
+A9      ARCH   9       0       0      0      1
+A10     ARCH   10      0       0      0      1
+A11     ARCH   11      0       0      0      1
+A12     ARCH   12      0       0      0      1
+A13     ARCH   13      0       0      0      1
+A14     ARCH   14      0       0      0      1
+A15     ARCH   15      0       0      0      1
+A16     ARCH   16      0       0      0      1
+A17     ARCH   17      0       0      0      1
+A18     ARCH   18      0       0      0      1
+A19     ARCH   19      0       0      0      1
+A20     ARCH   20      0       0      0      1
+A21     ARCH   21      0       0      0      1
+A22     ARCH   22      0       0      0      1
+A23     ARCH   23      0       0      0      1
+A24     ARCH   24      0       0      0      1
+A25     ARCH   25      0       0      0      1
+A26     ARCH   26      0       0      0      1
+A27     ARCH   27      0       0      0      1
+A28     ARCH   28      0       0      0      1
+A29     ARCH   29      0       0      0      1
+A30     ARCH   30      0       0      0      1
+A31     ARCH   31      0       0      0      1
+A32     ARCH   32      0       0      0      1
+A33     ARCH   33      0       0      0      1
+A34     ARCH   34      0       0      0      1
+A35     ARCH   35      0       0      0      1
+A36     ARCH   36      0       0      0      1
+A37     ARCH   37      0       0      0      1
+A38     ARCH   38      0       0      0      1
+A39     ARCH   39      0       0      0      1
+A40     ARCH   40      0       0      0      1
+A41     ARCH   41      0       0      0      1
+A42     ARCH   42      0       0      0      1
+A43     ARCH   43      0       0      0      1
+A44     ARCH   44      0       0      0      1
+A45     ARCH   45      0       0      0      1
+A46     ARCH   46      0       0      0      1
+A47     ARCH   47      0       0      0      1
+A48     ARCH   48      0       0      0      1
+A49     ARCH   49      0       0      0      1
+A50     ARCH   50      0       0      0      1
+A51     ARCH   51      0       0      0      1
+A52     ARCH   52      0       0      0      1
+A53     ARCH   53      0       0      0      1
+A54     ARCH   54      0       0      0      1
+A55     ARCH   55      0       0      0      1
+A56     ARCH   56      0       0      0      1
+A57     ARCH   57      0       0      0      1
+A58     ARCH   58      0       0      0      1
+A59     ARCH   59      0       0      0      1
+A60     ARCH   60      0       0      0      1
+A61     ARCH   61      0       0      0      1
+A62     ARCH   62      0       0      0      1
+A63     ARCH   63      0       0      0      1
+A64     ARCH   64      0       0      0      1
+A65     ARCH   65      0       0      0      1
+A66     ARCH   66      0       0      0      1
+A67     ARCH   67      0       0      0      1
+A68     ARCH   68      0       0      0      1
+A69     ARCH   69      0       0      0      1
+A70     ARCH   70      0       0      0      1
+A71     ARCH   71      0       0      0      1
+A72     ARCH   72      0       0      0      1
+A73     ARCH   73      0       0      0      1
+A74     ARCH   74      0       0      0      1
+A75     ARCH   75      0       0      0      1
+A76     ARCH   76      0       0      0      1
+A77     ARCH   77      0       0      0      1
+A78     ARCH   78      0       0      0      1
+A79     ARCH   79      0       0      0      1
+A80     ARCH   80      0       0      0      1
+A81     ARCH   81      0       0      0      1
+A82     ARCH   82      0       0      0      1
+A83     ARCH   83      0       0      0      1
+A84     ARCH   84      0       0      0      1
+A85     ARCH   85      0       0      0      1
+A86     ARCH   86      0       0      0      1
+A87     ARCH   87      0       0      0      1
+A88     ARCH   88      0       0      0      1
+A89     ARCH   89      0       0      0      1
+A90     ARCH   90      0       0      0      1
+A91     ARCH   91      0       0      0      1
+A92     ARCH   92      0       0      0      1
+A93     ARCH   93      0       0      0      1
+A94     ARCH   94      0       0      0      1
+A95     ARCH   95      0       0      0      1
+A96     ARCH   96      0       0      0      1
+A97     ARCH   97      0       0      0      1
+A98     ARCH   98      0       0      0      1
+A99     ARCH   99      0       0      0      1
+A100    ARCH   100     0       0      0      1
+A101    ARCH   101     0       0      0      1
+A102    ARCH   102     0       0      0      1
+CX      ARCH   1.0833  1.4167  0      0      1
+
+[REPORT]
+INPUT   YES

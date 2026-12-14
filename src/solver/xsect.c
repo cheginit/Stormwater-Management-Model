@@ -194,6 +194,7 @@ static double getScircular(double alpha);
 static double getAcircular(double psi);
 static double getThetaOfAlpha(double alpha);
 static double getThetaOfPsi(double psi);
+static double getArchPerimeter(double yFull, double wMax);
 
 static double getQcritical(double yc, void* p);
 static double getYcritEnum(TXsect* xsect, double q, double y0);
@@ -622,8 +623,11 @@ int xsect_setParams(TXsect *xsect, int type, double p[], double ucf)
             if ( p[1] < 0.0 ) return FALSE;
             xsect->yFull = p[0]/ucf;
             xsect->wMax  = p[1]/ucf;
+            // 0.7879 is the mean area/(rise*span) of the standard sizes. With the shape's
+            // perimeter it reproduces their published radii without bias; the width
+            // table's own area (0.78) would read about 1% low.
             xsect->aFull = 0.7879 * xsect->yFull * xsect->wMax;
-            xsect->rFull = 0.2991 * xsect->yFull;
+            xsect->rFull = xsect->aFull / getArchPerimeter(xsect->yFull, xsect->wMax);
         }
         xsect->sFull = xsect->aFull * pow(xsect->rFull, 2./3.);
         xsect->sMax  = xsect->sFull;
@@ -631,6 +635,27 @@ int xsect_setParams(TXsect *xsect, int type, double p[], double ucf)
         break;
     }
     return TRUE;
+}
+
+//=============================================================================
+
+double getArchPerimeter(double yFull, double wMax)
+//
+//  Input:   yFull = rise of an arch pipe (ft)
+//           wMax = span of an arch pipe (ft)
+//  Output:  returns the wetted perimeter of the full pipe (ft)
+//  Purpose: traces the arch shape's width table, whose rows are evenly spaced in depth.
+//
+{
+    int    i;
+    double dx, dy = yFull / (N_W_Arch - 1), perimeter = 0.0;
+
+    for ( i = 1; i < N_W_Arch; i++ )
+    {
+        dx = (W_Arch[i] - W_Arch[i-1]) * wMax / 2.0;
+        perimeter += sqrt(dx*dx + dy*dy);
+    }
+    return 2.0 * perimeter;
 }
 
 //=============================================================================
