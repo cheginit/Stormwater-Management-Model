@@ -151,4 +151,22 @@ BOOST_AUTO_TEST_CASE(tidal_curve_abscissa_is_hour_of_day){
     BOOST_CHECK_CLOSE(finalOutfallHead(DATA_PATH_INP_TIDAL_HOUR), 12.0, 0.01);
 }
 
+// Flow enters only through fixed-stage outfall O1 and steady-state steps may
+// be skipped: every step's reverse inflow must reach the mass balance.
+BOOST_AUTO_TEST_CASE(skip_steady_state_keeps_outfall_reverse_inflow){
+    double elapsedTime = 0.0;
+    float runoffErr, flowErr, qualErr;
+
+    BOOST_REQUIRE_EQUAL(0, swmm_open("fx-nodes_outfall_reverse_flow_skip.inp", DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    do
+    {
+        BOOST_REQUIRE_EQUAL(0, swmm_step(&elapsedTime));
+    }while (elapsedTime != 0);
+    swmm_end();
+    BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
+    swmm_close();
+    BOOST_CHECK_SMALL(flowErr, 1.0f);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
