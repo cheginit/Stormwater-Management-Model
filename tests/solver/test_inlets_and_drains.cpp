@@ -156,5 +156,74 @@ BOOST_FIXTURE_TEST_CASE(get_result_during_sim, FixtureBeforeStep_Inlets){
     swmm_end();
 }
 
+// Street ST1 ends at outfall B1 and its grate captures to outfall C1: B1
+// discharges only the bypassed flow, so the two outfalls carry the inflow
+// once, and only that bypassed flow is routed from B1 onto subcatchment S1.
+struct BypassRun { double vB1, vC1, exInflow, runon; float flowErr; };
+
+static BypassRun runBypassAtOutfall(const char *inp){
+    int b1, c1, s1;
+    double elapsedTime = 0.0;
+    float runoffErr, qualErr;
+    SM_RoutingTotals totals;
+    SM_SubcatchStats s1Stats;
+    BypassRun r;
+
+    BOOST_REQUIRE_EQUAL(0, swmm_open(inp, DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_NODE, const_cast<char *>("B1"), &b1));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_NODE, const_cast<char *>("C1"), &c1));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_SUBCATCH, const_cast<char *>("S1"), &s1));
+    do
+    {
+        BOOST_REQUIRE_EQUAL(0, swmm_step(&elapsedTime));
+    }while (elapsedTime != 0);
+    BOOST_REQUIRE_EQUAL(0, swmm_getNodeTotalInflow(b1, &r.vB1));
+    BOOST_REQUIRE_EQUAL(0, swmm_getNodeTotalInflow(c1, &r.vC1));
+    BOOST_REQUIRE_EQUAL(0, swmm_getSystemRoutingTotals(&totals));
+    BOOST_REQUIRE_EQUAL(0, swmm_getSubcatchStats(s1, &s1Stats));
+    swmm_end();
+    BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &r.flowErr, &qualErr));
+    BOOST_REQUIRE_EQUAL(0, swmm_report());
+    swmm_close();
+    r.exInflow = totals.exInflow;
+    r.runon = s1Stats.runon;
+    return r;
+}
+
+BOOST_AUTO_TEST_CASE(inlet_bypass_at_outfall){
+    BypassRun r = runBypassAtOutfall("fx-inlet_outfall_bypass.inp");
+
+    BOOST_REQUIRE_GT(r.vB1, 0.0);
+    BOOST_REQUIRE_GT(r.vC1, 0.0);
+    BOOST_CHECK_CLOSE(r.vB1 + r.vC1, r.exInflow, 1.0);
+    BOOST_CHECK_SMALL(r.flowErr, 1.0f);
+    // runon lags B1's discharge by one 5-minute runoff step, 9% of it here
+    BOOST_CHECK_GT(r.runon, 0.85 * r.vB1);
+    BOOST_CHECK_LE(r.runon, r.vB1);
+}
+
+// Skipped steady-state steps reuse the last step's node flows, so B1 must
+// discharge the same bypassed flow whether or not steps are skipped.
+BOOST_AUTO_TEST_CASE(inlet_bypass_at_outfall_skip_steady){
+    BypassRun routed = runBypassAtOutfall("fx-inlet_outfall_bypass.inp");
+    BypassRun skipped = runBypassAtOutfall("fx-inlet_outfall_bypass_skip.inp");
+
+    // the skipped run's report must show steps were skipped
+    double steadyPct = 0.0;
+    std::string line, key = "% of Time in Steady State   :";
+    std::ifstream rpt(DATA_PATH_RPT);
+    while (std::getline(rpt, line))
+    {
+        size_t at = line.find(key);
+        if (at != std::string::npos)
+            std::istringstream(line.substr(at + key.size())) >> steadyPct;
+    }
+    BOOST_REQUIRE_GT(steadyPct, 50.0);
+
+    BOOST_CHECK_CLOSE(skipped.vB1 + skipped.vC1, skipped.exInflow, 1.0);
+    BOOST_CHECK_CLOSE(skipped.vB1, routed.vB1, 5.0);
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()

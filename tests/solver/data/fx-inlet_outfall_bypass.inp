@@ -1,0 +1,72 @@
+[TITLE]
+;;A grate whose street ends at outfall B1 captures part of the street flow to outfall C1;
+;;B1 routes what it discharges onto subcatchment S1, which drains to outfall E1
+
+[OPTIONS]
+FLOW_UNITS           CFS
+FLOW_ROUTING         DYNWAVE
+START_DATE           01/01/2000
+START_TIME           00:00:00
+REPORT_START_DATE    01/01/2000
+REPORT_START_TIME    00:00:00
+END_DATE             01/01/2000
+END_TIME             01:00:00
+REPORT_STEP          00:15:00
+ROUTING_STEP         00:00:05
+WET_STEP             00:05:00
+DRY_STEP             00:05:00
+THREADS              1
+
+[JUNCTIONS]
+;;Name           Elev       MaxDepth   InitDepth  SurDepth   Aponded
+A1               100        2          0          0          0
+
+[OUTFALLS]
+;;Name           Elev       Type       Stage Data       Gated
+B1               99         FREE                        NO         S1
+C1               90         FREE                        NO
+E1               80         FREE                        NO
+
+[CONDUITS]
+;;Name           From Node        To Node          Length     Roughness  InOffset   OutOffset  InitFlow   MaxFlow
+ST1              A1               B1               50         0.016      0          0          0          0
+
+[XSECTIONS]
+;;Link           Shape        Geom1
+ST1              STREET       Road
+
+[STREETS]
+;;Name           Tcrown     Hcurb      Sx         nRoad      a          W          Sides
+Road             20         0.5        4          0.016      0.167      2          1
+
+[INLETS]
+;;Name           Type       Length     Width      Grate Type
+G1               GRATE      0.5        2          P_BAR-50
+
+[INLET_USAGE]
+;;Conduit        Inlet            Node             Number     %Clogged   MaxFlow    hDStore    wDStore    Placement
+ST1              G1               C1               1          0          0          0          0          ON_GRADE
+
+[INFLOWS]
+;;Node           Parameter        Time Series      Type       Mfactor    Sfactor    Baseline
+A1               FLOW             ""               FLOW       1.0        1.0        2.0
+
+[RAINGAGES]
+;;Name           Format    Interval SCF      Source
+RG1              INTENSITY 1:00     1.0      TIMESERIES DRY
+
+[TIMESERIES]
+;;Name           Time       Value
+DRY              0:00       0.0
+
+[SUBCATCHMENTS]
+;;Name           Raingage         Outlet           Area     %Imperv  Width    %Slope   CurbLen
+S1               RG1              E1               1        100      100      1        0
+
+[SUBAREAS]
+;;Subcatchment   N-Imperv   N-Perv     S-Imperv   S-Perv     PctZero    RouteTo
+S1               0.015      0.15       0          0          100        OUTLET
+
+[INFILTRATION]
+;;Subcatchment   MaxRate    MinRate    Decay      DryTime    MaxInfil
+S1               3.0        0.5        4          7          0

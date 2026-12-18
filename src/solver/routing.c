@@ -884,19 +884,6 @@ void removeOutflows(double tStep)
 
     for ( i = 0; i < Nobjects[NODE]; i++ )
     {
-        // --- accumulate inflow volume & pollut. load at outfalls
-        if ( Node[i].type == OUTFALL && Node[i].inflow > 0.0 )
-        {
-            k = Node[i].subIndex;
-            if ( Outfall[k].routeTo >= 0 )
-            {
-                v = Node[i].inflow * tStep;
-                Outfall[k].vRouted += v;
-                for (p = 0; p < Nobjects[POLLUT]; p++)
-                    Outfall[k].wRouted[p] += Node[i].newQual[p] * v;
-            }
-        }
-
         // --- update mass balance with flow and mass leaving the system
         //     through outfalls and flooded interior nodes
         q = node_getSystemOutflow(i, &isFlooded);
@@ -910,6 +897,19 @@ void removeOutflows(double tStep)
             }
         }
         else massbal_addInflowFlow(EXTERNAL_INFLOW, -q);
+
+        // --- accumulate outflow volume & pollut. load at outfalls
+        if ( Node[i].type == OUTFALL && q > 0.0 )
+        {
+            k = Node[i].subIndex;
+            if ( Outfall[k].routeTo >= 0 )
+            {
+                v = q * tStep;
+                Outfall[k].vRouted += v;
+                for (p = 0; p < Nobjects[POLLUT]; p++)
+                    Outfall[k].wRouted[p] += Node[i].newQual[p] * v;
+            }
+        }
 
         // --- update mass balance with mass leaving system through negative
         //     lateral inflows (lateral flow was previously accounted for)

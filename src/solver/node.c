@@ -459,15 +459,17 @@ double node_getSystemOutflow(int j, int *isFlooded)
         // --- node receives inflow from outfall conduit
         if ( Node[j].outflow == 0.0 ) outflow = Node[j].inflow;
 
-        // --- node sends flow into outfall conduit
-        //     (therefore it has a negative outflow)
+        // --- node sends flow into outfall conduit (therefore it has a
+        //     negative outflow) or loses flow laterally, as to an inlet
+        //     whose street ends at the outfall: only the net flow leaves
         else
         {
-            if ( Node[j].inflow == 0.0 )
-            {
-                outflow = -Node[j].outflow;
-                Node[j].inflow = fabs(outflow);
-            }
+            outflow = Node[j].inflow - Node[j].outflow;
+            Node[j].inflow = fabs(outflow);
+
+            // --- a discharging outfall keeps no outflow, so a skipped
+            //     steady-state step calling this again gets the same flow
+            Node[j].outflow = (outflow > 0.0) ? 0.0 : Node[j].inflow;
         }
 
         // --- set overflow and volume to 0
