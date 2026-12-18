@@ -795,6 +795,9 @@ int  inflowHasChanged()
         else if ( fabs(qNew) > TINY ) diff = 1.0;
         else                    diff = 0.0;
         if ( fabs(diff) > LatFlowTol ) return TRUE;
+        // --- a skipped step would drop the flow an outfall draws back in,
+        //     since node_getSystemOutflow has already rewritten its inflow
+        if ( Node[j].type == OUTFALL && Node[j].outflow > 0.0 ) return TRUE;
         if ( Node[j].type == OUTFALL || Node[j].degree == 0 )
         {
             qOld = Node[j].oldFlowInflow;
