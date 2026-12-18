@@ -113,7 +113,7 @@ static char* ThroatAngleWords[] =
     {"HORIZONTAL", "INCLINED", "VERTICAL", NULL};
 
 static char *PlacementTypeWords[] =
-    {"AUTOMATIC", "ON_GRADE", "ON_SAG"};
+    {"AUTOMATIC", "ON_GRADE", "ON_SAG", NULL};
 
 // Coefficients for cubic polynomials fitted to Splash Over Velocity v.
 // Grate Length curves in Chart 5B of HEC-22 manual taken from Denver

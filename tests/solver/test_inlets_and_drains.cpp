@@ -11,6 +11,9 @@
  ******************************************************************************
 */
 
+#include <fstream>
+#include <sstream>
+
 #include <boost/test/unit_test.hpp>
 
 #include "test_solver.hpp"
@@ -93,6 +96,18 @@ BOOST_FIXTURE_TEST_CASE(getset_inlet_params, FixtureBeforeStep_Inlets){
     BOOST_REQUIRE(error == ERR_NONE);
     BOOST_CHECK_SMALL(value - 2.0, 0.0001);
 
+}
+
+// An unknown placement keyword is reported as one; under AddressSanitizer an
+// unterminated keyword list fails here with a global-buffer-overflow.
+BOOST_AUTO_TEST_CASE(unknown_placement_keyword){
+    BOOST_CHECK_EQUAL(200, swmm_open("fx-inlet_placement_unknown.inp", DATA_PATH_RPT, DATA_PATH_OUT));
+    swmm_close();
+
+    std::ifstream rpt(DATA_PATH_RPT);
+    std::stringstream text;
+    text << rpt.rdbuf();
+    BOOST_CHECK(text.str().find("ERROR 205: invalid keyword BOGUS") != std::string::npos);
 }
 
 BOOST_FIXTURE_TEST_CASE(get_result_during_sim, FixtureBeforeStep_Inlets){
