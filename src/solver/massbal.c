@@ -618,11 +618,11 @@ void massbal_updateRoutingTotals(double tStep)
 
     for (j = 0; j < Nobjects[NODE]; j++)
     {
-        NodeInflow[j] += Node[j].inflow * tStep;
+        NodeInflow[j] += node_getInflow(j) * tStep;
         if (Node[j].type == OUTFALL ||
             (Node[j].degree == 0 && Node[j].type != STORAGE))
         {
-            NodeOutflow[j] += Node[j].inflow * tStep;
+            NodeOutflow[j] += node_getInflow(j) * tStep;
         }
         else
         {

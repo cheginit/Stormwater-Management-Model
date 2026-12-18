@@ -300,7 +300,7 @@ void iface_saveOutletResults(DateTime reportDate, FILE* file)
         // --- write node ID, date, flow, and quality to file
         fprintf(file, "\n%-16s", Node[i].ID);
         fprintf(file, "%s", theDate);
-        fprintf(file, " %-10f", Node[i].inflow * UCF(FLOW));
+        fprintf(file, " %-10f", node_getInflow(i) * UCF(FLOW));
         for ( p = 0; p < Nobjects[POLLUT]; p++ )
         {
             fprintf(file, " %-10f", Node[i].newQual[p]);

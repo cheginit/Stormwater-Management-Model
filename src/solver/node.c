@@ -71,6 +71,7 @@ typedef struct
 //  node_setOutletDepth    (called from routing_execute)
 //  node_getLosses         (called from routing_execute)
 //  node_getSystemOutflow  (called from removeOutflows in routing.c)
+//  node_getInflow         (called from stats.c, massbal.c and iface.c)
 //  node_getResults        (called from output_saveNodeResults)
 //  node_getPondedArea     (called from initNodeStates in dynwave.c)
 //  node_getOutflow        (called from link_getInflow & conduit_getInflow)
@@ -497,6 +498,20 @@ double node_getSystemOutflow(int j, int *isFlooded)
         if ( outflow > 0.0 ) *isFlooded = TRUE;
     }
     return outflow;
+}
+
+//=============================================================================
+
+double node_getInflow(int j)
+//
+//  Input:   j = node index
+//  Output:  returns the node's inflow rate (cfs)
+//  Purpose: excludes flow an outfall draws back into the system, which
+//           node_getSystemOutflow leaves as a nonzero outflow.
+//
+{
+    if ( Node[j].type == OUTFALL && Node[j].outflow > 0.0 ) return 0.0;
+    return Node[j].inflow;
 }
 
 //=============================================================================

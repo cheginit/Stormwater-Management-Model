@@ -557,6 +557,7 @@ void stats_updateNodeStats(int j, double tStep, DateTime aDate)
     int    k, p;
     double newVolume = Node[j].newVolume;
     double newDepth = Node[j].newDepth;
+    double inflow = node_getInflow(j);
     int    canPond = (AllowPonding && Node[j].pondedArea > 0.0);
 
     // --- update depth statistics
@@ -614,18 +615,18 @@ void stats_updateNodeStats(int j, double tStep, DateTime aDate)
     if ( Node[j].type == OUTFALL ) 
     {
         k = Node[j].subIndex;
-        if ( Node[j].inflow >= MIN_RUNOFF_FLOW )
+        if ( inflow >= MIN_RUNOFF_FLOW )
         {
-            OutfallStats[k].avgFlow += Node[j].inflow;
-            OutfallStats[k].maxFlow = MAX(OutfallStats[k].maxFlow, Node[j].inflow);
+            OutfallStats[k].avgFlow += inflow;
+            OutfallStats[k].maxFlow = MAX(OutfallStats[k].maxFlow, inflow);
             OutfallStats[k].totalPeriods++;
         }
         for (p=0; p<Nobjects[POLLUT]; p++)
         {
             OutfallStats[k].totalLoad[p] += 
-                Node[j].inflow * Node[j].newQual[p] * tStep;
+                inflow * Node[j].newQual[p] * tStep;
         }
-        SysOutfallFlow += Node[j].inflow;
+        SysOutfallFlow += inflow;
     }
 
     // --- update inflow statistics
@@ -633,9 +634,9 @@ void stats_updateNodeStats(int j, double tStep, DateTime aDate)
         ((Node[j].oldLatFlow + Node[j].newLatFlow) * 0.5 * tStep );
     if ( fabs(Node[j].newLatFlow) > fabs(NodeStats[j].maxLatFlow) )
         NodeStats[j].maxLatFlow = Node[j].newLatFlow;
-    if ( Node[j].inflow > NodeStats[j].maxInflow )
+    if ( inflow > NodeStats[j].maxInflow )
     {
-        NodeStats[j].maxInflow = Node[j].inflow;
+        NodeStats[j].maxInflow = inflow;
         NodeStats[j].maxInflowDate = aDate;
     }
 

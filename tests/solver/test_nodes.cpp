@@ -1,4 +1,8 @@
 #include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <sstream>
+#include <string>
 #include <boost/test/unit_test.hpp>
 
 #include "test_solver.hpp"
@@ -54,6 +58,55 @@ static double finalOutfallHead(const char *inp)
 }
 
 BOOST_AUTO_TEST_SUITE(test_nodes)
+
+// Fixed-stage outfall O1 only feeds flow into the system through C1, so it
+// discharges nothing, receives no inflow, and exports no flow to the routing
+// interface file; all of that flow leaves through O2.
+BOOST_AUTO_TEST_CASE(outfall_reverse_flow_is_not_discharge){
+    int o1, o2;
+    double elapsedTime = 0.0, vO1, vO2;
+    SM_OutfallStats o1Stats = {0.0, 0.0, NULL, 0};
+    SM_RoutingTotals totals;
+
+    BOOST_REQUIRE_EQUAL(0, swmm_open("fx-nodes_outfall_reverse_flow.inp", DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(1));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_NODE, const_cast<char *>("O1"), &o1));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_NODE, const_cast<char *>("O2"), &o2));
+    do
+    {
+        BOOST_REQUIRE_EQUAL(0, swmm_step(&elapsedTime));
+    }while (elapsedTime != 0);
+    BOOST_REQUIRE_EQUAL(0, swmm_getOutfallStats(o1, &o1Stats));
+    BOOST_REQUIRE_EQUAL(0, swmm_getNodeTotalInflow(o1, &vO1));
+    BOOST_REQUIRE_EQUAL(0, swmm_getNodeTotalInflow(o2, &vO2));
+    BOOST_REQUIRE_EQUAL(0, swmm_getSystemRoutingTotals(&totals));
+    swmm_end();
+    swmm_close();
+
+    BOOST_REQUIRE_GT(totals.exInflow, 0.0);
+    BOOST_CHECK_EQUAL(o1Stats.totalPeriods, 0);
+    BOOST_CHECK_EQUAL(vO1, 0.0);
+    BOOST_CHECK_CLOSE(vO2, totals.exInflow, 1.0);
+
+    // interface file rows read: node, year, month, day, hour, minute, second, flow
+    int rows = 0;
+    std::string line, id;
+    std::ifstream ifc("fx-nodes_outfall_reverse_flow.ifc");
+    while (std::getline(ifc, line))
+    {
+        int yr, mon, day, hr, min, sec;
+        double q;
+        std::istringstream row(line);
+        if (row >> id >> yr >> mon >> day >> hr >> min >> sec >> q && id == "O1")
+        {
+            rows++;
+            BOOST_CHECK_EQUAL(q, 0.0);
+        }
+    }
+    ifc.close();
+    std::remove("fx-nodes_outfall_reverse_flow.ifc");
+    BOOST_CHECK_GT(rows, 0);
+}
 
 // A weir divider whose minimum flow equals its full-weir flow (10 cfs) has no
 // flow range to divide over.
