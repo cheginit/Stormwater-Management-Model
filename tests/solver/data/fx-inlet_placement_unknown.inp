@@ -1,0 +1,40 @@
+[TITLE]
+;;An inlet usage whose placement keyword is not AUTOMATIC, ON_GRADE or ON_SAG
+
+[OPTIONS]
+FLOW_UNITS           CFS
+FLOW_ROUTING         DYNWAVE
+START_DATE           01/01/2000
+START_TIME           00:00:00
+END_DATE             01/01/2000
+END_TIME             01:00:00
+ROUTING_STEP         00:00:05
+
+[JUNCTIONS]
+;;Name           Elev       MaxDepth
+A1               100        2
+
+[OUTFALLS]
+;;Name           Elev       Type
+B1               99         FREE
+C1               90         FREE
+
+[CONDUITS]
+;;Name           From Node        To Node          Length     Roughness
+ST1              A1               B1               50         0.016
+
+[XSECTIONS]
+;;Link           Shape        Geom1
+ST1              STREET       Road
+
+[STREETS]
+;;Name           Tcrown     Hcurb      Sx         nRoad
+Road             20         0.5        4          0.016
+
+[INLETS]
+;;Name           Type       Length     Width      Grate Type
+G1               GRATE      0.5        2          P_BAR-50
+
+[INLET_USAGE]
+;;Conduit        Inlet            Node             Number     %Clogged   MaxFlow    hDStore    wDStore    Placement
+ST1              G1               C1               1          0          0          0          0          BOGUS
