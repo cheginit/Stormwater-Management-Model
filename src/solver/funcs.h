@@ -363,6 +363,7 @@ double  node_getOutflow(int node, int link);
 double  node_getLosses(int node, double tStep);
 double  node_getMaxOutflow(int node, double q, double tStep);
 double  node_getSystemOutflow(int node, int *isFlooded);
+double  node_getInflow(int node);
 void    node_getResults(int node, double wt, float x[]);
 
 //-----------------------------------------------------------------------------
