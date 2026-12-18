@@ -538,6 +538,7 @@ int      getFloat(char *s, float *y);         // get float from string
 int      getDouble(char *s, double *y);       // get double from string
 char*    getTempFileName(char *s);            // get temporary file name
 int      findmatch(char *s, char *keyword[]); // search for matching keyword
+int      findExactMatch(char *s, char *keyword[]); // search for exact keyword
 int      match(char *str, char *substr);      // true if substr matches part of str
 int      strcomp(const char *s1, const char *s2); // case insensitive string compare
 size_t   sstrncpy(char *dest, const char *src,

@@ -801,8 +801,8 @@ int readGrateInletParams(int i, char* tok[], int ntoks)
     if (!getDouble(tok[3], &width) || width <= 0.0)
         return error_setInpError(ERR_NUMBER, tok[3]);
 
-    // --- retrieve grate type
-    grateType = findmatch(tok[4], GrateTypeWords);
+    // --- retrieve grate type (exact match: P_BAR-50 prefixes P_BAR-50x100)
+    grateType = findExactMatch(tok[4], GrateTypeWords);
     if (grateType < 0) return error_setInpError(ERR_KEYWORD, tok[4]);
 
     // --- only read open area & splash velocity for GENERIC type grate

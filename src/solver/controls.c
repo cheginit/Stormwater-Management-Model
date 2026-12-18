@@ -209,7 +209,6 @@ void   clearActionList(void);
 void   deleteActionList(void);
 void   deleteRules(void);
 
-int    findExactMatch(char *s, char *keyword[]);
 int    setActionSetting(char* tok[], int nToks, int* curve, int* tseries,
        int* attrib, double value[]);
 void   updateActionValue(struct TAction* a, DateTime currentTime, double dt);

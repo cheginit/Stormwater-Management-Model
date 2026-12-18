@@ -20,6 +20,31 @@
 
 BOOST_AUTO_TEST_SUITE(test_toolkitapi_inlets_and_drains)
 
+// Street velocity exceeds the P_BAR-50x100 splash-over velocity but not the
+// P_BAR-50 one, so the P_BAR-50x100 grate captures less of the same flow.
+BOOST_AUTO_TEST_CASE(grate_type_matched_exactly){
+    int st1, st2;
+    double elapsedTime = 0.0, q50 = 0.0, q50x100 = 0.0;
+
+    BOOST_REQUIRE_EQUAL(0, swmm_open("fx-inlet_grate_types.inp", DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_LINK, const_cast<char *>("ST1"), &st1));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_LINK, const_cast<char *>("ST2"), &st2));
+    do
+    {
+        BOOST_REQUIRE_EQUAL(0, swmm_step(&elapsedTime));
+        if (elapsedTime != 0)
+        {
+            BOOST_REQUIRE_EQUAL(0, swmm_getInletResult(st1, SM_INLETFLOWCAPTURE, &q50));
+            BOOST_REQUIRE_EQUAL(0, swmm_getInletResult(st2, SM_INLETFLOWCAPTURE, &q50x100));
+        }
+    }while (elapsedTime != 0);
+    swmm_end();
+    swmm_close();
+    BOOST_REQUIRE_GT(q50x100, 0.0);
+    BOOST_CHECK_LT(q50x100, 0.95 * q50);
+}
+
 
 BOOST_FIXTURE_TEST_CASE(getset_inlet_params, FixtureBeforeStep_Inlets){
     int error, link_ind;
