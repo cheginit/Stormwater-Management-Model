@@ -55,6 +55,7 @@ BOOST_AUTO_TEST_CASE(save_hotstart_file){
     int number_of_nodes;
     double elapsedTime = 0.0;
     double set_val;
+    std::vector<double> saved_depths;
 
     // Start Simulation 1
     swmm_open((char *)"hotstart/Simulation1.inp",
@@ -70,6 +71,12 @@ BOOST_AUTO_TEST_CASE(save_hotstart_file){
         {
           error = swmm_hotstart(SM_HOTSTART_SAVE, (char *) HOTSTART_API_SAVE_DURING_SIM1);
           BOOST_CHECK_EQUAL(ERR_NONE, error);
+          swmm_countObjects(SM_NODE, &number_of_nodes);
+          for (index = 0; index < number_of_nodes; index++)
+          {
+              swmm_getNodeResult(index, SM_NODEDEPTH, &set_val);
+              saved_depths.push_back(set_val);
+          }
         }
     }while (elapsedTime != 0 && !error);
     BOOST_CHECK_EQUAL(ERR_NONE, error);
@@ -117,30 +124,15 @@ BOOST_AUTO_TEST_CASE(save_hotstart_file){
               (char *)"hotstart/Simulation3.rpt",
               (char *)"hotstart/Simulation3.out");
     swmm_start(0);
-    error = swmm_step(&elapsedTime);
-    // Iterate over nodes before stepping
+    // Before any step, node depths are the ones simulation 1 saved
     error = swmm_countObjects(SM_NODE, &number_of_nodes);
-    // Known Values
-    std::vector<double> hotstart_vals {0.0046,
-                                       3.0,
-                                       3.0,
-                                       0.0117,
-                                       0.0,
-                                       0.0,
-                                       0.0,
-                                       0.0105,
-                                       0.0,
-                                       0.1209,
-                                       0.0,
-                                       0.0,
-                                       0.0484,
-                                       0.0};
-
+    BOOST_REQUIRE_EQUAL((size_t)number_of_nodes, saved_depths.size());
     for (index=0; index<number_of_nodes; index++)
     {
         error = swmm_getNodeResult(index, SM_NODEDEPTH, &set_val);
-        BOOST_CHECK_SMALL(set_val - hotstart_vals[index], 0.5);
+        BOOST_CHECK_SMALL(set_val - saved_depths[index], 1.0e-4);
     }
+    error = swmm_step(&elapsedTime);
 
     BOOST_CHECK_EQUAL(ERR_NONE, error);
     swmm_end();
@@ -206,30 +198,19 @@ BOOST_AUTO_TEST_CASE(use_hotstart_file){
     BOOST_CHECK_EQUAL(ERR_NONE, error);
     error = swmm_start(0);
     BOOST_CHECK_EQUAL(ERR_NONE, error);
-    error = swmm_step(&elapsedTime);
-    // Iterate over nodes before stepping
+    // Before any step, node depths are the ones the file holds: simulation 1's
+    // state 1056 steps in, which the file was saved from
     error = swmm_countObjects(SM_NODE, &number_of_nodes);
-    // Known Values
-    std::vector<double> hotstart_vals {0.0046,
-                                       3.0,
-                                       3.0,
-                                       0.0117,
-                                       0.0,
-                                       0.0,
-                                       0.0,
-                                       0.0105,
-                                       0.0,
-                                       0.1209,
-                                       0.0,
-                                       0.0,
-                                       0.0484,
-                                       0.0};
-
+    std::vector<double> hotstart_vals {0.4186, 1.5336, 0.2961, 0.3358, 0.7766,
+                                       0.8800, 0.8489, 0.1312, 0.0959, 1.5752,
+                                       0.7166, 0.2282, 0.9123, 0.8491};
+    BOOST_REQUIRE_EQUAL((size_t)number_of_nodes, hotstart_vals.size());
     for (index=0; index<number_of_nodes; index++)
     {
         error = swmm_getNodeResult(index, SM_NODEDEPTH, &set_val);
-        BOOST_CHECK_SMALL(set_val - hotstart_vals[index], 0.5);
+        BOOST_CHECK_SMALL(set_val - hotstart_vals[index], 1.0e-3);
     }
+    error = swmm_step(&elapsedTime);
     BOOST_CHECK_EQUAL(ERR_NONE, error);
     swmm_end();
     swmm_close();
