@@ -878,6 +878,9 @@ int  getDouble(char *s, double *y)
     char *endptr;
     *y = strtod(s, &endptr);
     if (*endptr > 0) return(0);
+
+    // --- strtod reads inf and nan, and returns inf on overflow
+    if (!isfinite(*y)) return(0);
     return(1);
 }
 
