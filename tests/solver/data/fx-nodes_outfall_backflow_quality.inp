@@ -1,0 +1,55 @@
+[TITLE]
+;;O1's stage rises above J1 from 1 h to 3 h, so C1 carries water drawn back in through O1
+
+[OPTIONS]
+FLOW_UNITS           CFS
+FLOW_ROUTING         DYNWAVE
+START_DATE           01/01/2000
+START_TIME           00:00:00
+REPORT_START_DATE    01/01/2000
+REPORT_START_TIME    00:00:00
+END_DATE             01/01/2000
+END_TIME             04:00:00
+REPORT_STEP          00:15:00
+ROUTING_STEP         00:00:05
+THREADS              1
+
+[POLLUTANTS]
+;;Name  Units  Crain  Cgw  Crdii  Kdecay
+TSS     MG/L   0      0    0      0
+NH3     MG/L   0      0    0      0
+
+[JUNCTIONS]
+;;Name           Elev       MaxDepth
+J1               100        10
+
+[OUTFALLS]
+;;Name           Elev       Type        Stage
+O1               99         TIMESERIES  STAGE
+O2               95         FREE
+
+[CONDUITS]
+;;Name           From       To         Length     Roughness  InOffset   OutOffset
+C1               J1         O1         100        0.013      0          0
+C2               J1         O2         100        0.013      0          0
+
+[XSECTIONS]
+;;Link           Shape      Geom1      Geom2  Geom3  Geom4  Barrels
+C1               CIRCULAR   1          0      0      0      1
+C2               CIRCULAR   1          0      0      0      1
+
+[INFLOWS]
+;;Node  Constituent  TimeSeries  Type    Mfactor  Sfactor  Baseline
+J1      FLOW         ""          FLOW    1.0      1.0      2
+J1      TSS          ""          CONCEN  1.0      1.0      100
+J1      NH3          ""          CONCEN  1.0      1.0      100
+O1      TSS          ""          CONCEN  1.0      1.0      500
+
+[TIMESERIES]
+;;Name  Time   Value
+STAGE   0      99
+STAGE   0.99   99
+STAGE   1.0    104
+STAGE   2.99   104
+STAGE   3.0    99
+STAGE   4.0    99

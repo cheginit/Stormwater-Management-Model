@@ -234,7 +234,7 @@ int     dynwave_execute(double tStep);
 void    dwflow_findConduitFlow(int j, int steps, double omega, double dt);
 
 void    qualrout_init(void);
-void    qualrout_execute(double tStep);
+void    qualrout_execute(DateTime currentDate, double tStep);
 
 //-----------------------------------------------------------------------------
 //   Treatment Methods

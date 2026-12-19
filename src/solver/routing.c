@@ -245,7 +245,7 @@ void routing_execute(int routingModel, double routingStep)
         if (Nobjects[POLLUT] > 0 && !IgnoreQuality)
         {
             inlet_adjustQualInflows();
-            qualrout_execute(routingStep);
+            qualrout_execute(currentDate, routingStep);
         }
 
         // --- update mass balance totals for flows leaving the system
@@ -469,12 +469,6 @@ void addExternalInflows(DateTime currentDate)
         {
             massbal_addOutflowFlow(-q, FALSE);
             continue;
-        }
-
-        // --- add on any inflow (i.e., reverse flow) through an outfall
-        if ( Node[j].type == OUTFALL && Node[j].oldNetInflow < 0.0 ) 
-        {
-            q = q - Node[j].oldNetInflow;
         }
 
         // --- get pollutant mass inflows
