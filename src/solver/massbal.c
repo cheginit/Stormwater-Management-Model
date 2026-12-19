@@ -557,6 +557,21 @@ void massbal_addToFinalStorage(int p, double w)
 
 //=============================================================================
 
+void massbal_addOutflowMass(int p, double w)
+//
+//  Input:   p = pollutant index
+//           w = pollutant mass
+//  Output:  none
+//  Purpose: adds pollutant mass that leaves the system all at once to routing
+//           totals.
+//
+{
+    if ( p < 0 || p >= Nobjects[POLLUT] ) return;
+    QualTotals[p].outflow += w;
+}
+
+//=============================================================================
+
 void massbal_addNodeLosses(double evapLoss, double seepLoss)
 //
 //  Input:   evapLoss = evaporation loss from all nodes (ft3/sec)
@@ -1034,7 +1049,11 @@ double massbal_getStoredMass(int p)
 
     // --- get mass stored in nodes
     for (j = 0; j < Nobjects[NODE]; j++)
+    {
         storedMass += Node[j].newVolume * Node[j].newQual[p];
+        if ( Node[j].type == OUTFALL )
+            storedMass += Outfall[Node[j].subIndex].heldMass[p];
+    }
 
     // --- get mass stored in links (except for Steady Flow routing)
     if ( RouteModel != SF )

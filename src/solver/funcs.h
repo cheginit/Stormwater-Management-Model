@@ -270,6 +270,7 @@ void    massbal_addLinkLosses(double evapLoss, double infilLoss);
 void    massbal_addReactedMass(int pollut, double mass);
 void    massbal_addSeepageLoss(int pollut, double seepLoss);
 void    massbal_addToFinalStorage(int pollut, double mass);
+void    massbal_addOutflowMass(int pollut, double mass);
 double  massbal_getStepFlowError(void);
 double  massbal_getRunoffError(void);
 double  massbal_getFlowError(char isFinalStorage); // OWA EDIT - added isFinalStorage param to allow running flow error calcs
@@ -283,6 +284,7 @@ void    stats_report(void);
 
 void    stats_updateCriticalTimeCount(int node, int link);
 void    stats_updateFlowStats(double tStep, DateTime aDate);
+void    stats_addOutfallLoad(int node, int pollut, double mass, DateTime aDate);
 void    stats_updateTimeStepStats(double tStep, int trialsCount, int steadyState);
 
 void    stats_updateSubcatchStats(int subcatch, double rainVol, 

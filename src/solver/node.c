@@ -167,6 +167,8 @@ void  node_setParams(int j, int type, int k, double x[])
         Outfall[k].hasFlapGate = (char)x[5];
         Outfall[k].routeTo     = (int)x[6];
         Outfall[k].wRouted     = NULL;
+        Outfall[k].heldMass    =
+            (double *) calloc(Nobjects[POLLUT], sizeof(double));
         if ( Outfall[k].routeTo >= 0 )
         {
             Outfall[k].wRouted =
@@ -263,7 +265,10 @@ void node_initState(int j)
     {
         Node[j].oldQual[p]  = 0.0;
         Node[j].newQual[p]  = 0.0;
+        if ( Node[j].type == OUTFALL )
+            Outfall[Node[j].subIndex].heldMass[p] = 0.0;
     }
+    Node[j].massWarned = FALSE;
 
     // --- initialize any inflow
     Node[j].oldLatFlow = 0.0;

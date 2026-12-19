@@ -1262,7 +1262,10 @@ void deleteObjects()
 
     // --- free memory used for outfall pollutants loads
     if ( Node ) for (j = 0; j < Nnodes[OUTFALL]; j++)
+    {
         FREE(Outfall[j].wRouted);
+        FREE(Outfall[j].heldMass);
+    }
 
     // --- free memory used for nodal inflows & treatment functions
     if ( Node ) for (j = 0; j < Nobjects[NODE]; j++)

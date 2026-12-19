@@ -251,4 +251,14 @@ BOOST_AUTO_TEST_CASE(kinwave_skipped_steps_book_outfall_backflow_mass){
     BOOST_CHECK_SMALL(qualErr, 1.0f);
 }
 
+// O1 takes a MASS inflow of TSS. While it draws water back in with no inflow
+// of its own, that mass waits for O1's next discharge, so it is still booked once.
+BOOST_AUTO_TEST_CASE(outfall_holds_mass_inflow_while_drawing_flow_back_in){
+    double q, c[1];
+    float qualErr = runBackflow("fx-nodes_outfall_backflow_mass.inp", &q, c, 1);
+
+    BOOST_REQUIRE_LT(q, 0.0);
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

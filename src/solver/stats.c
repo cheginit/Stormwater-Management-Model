@@ -451,6 +451,22 @@ void   stats_updateMaxNodeDepth(int j, double depth)
 
 //=============================================================================
 
+void stats_addOutfallLoad(int j, int p, double w, DateTime aDate)
+//
+//  Input:   j = outfall node index
+//           p = pollutant index
+//           w = pollutant mass
+//           aDate = current date/time
+//  Output:  none
+//  Purpose: adds pollutant mass an outfall discharges all at once to its load.
+//
+{
+    if ( aDate < ReportStart ) return;
+    OutfallStats[Node[j].subIndex].totalLoad[p] += w;
+}
+
+//=============================================================================
+
 void   stats_updateFlowStats(double tStep, DateTime aDate)
 //
 //  Input:   tStep = routing time step (sec)

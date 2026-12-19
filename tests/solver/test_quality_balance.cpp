@@ -14,6 +14,7 @@
 #include <boost/test/unit_test.hpp>
 
 #include <fstream>
+#include <iterator>
 #include <string>
 
 #include "swmm_output.h"
@@ -196,6 +197,58 @@ BOOST_AUTO_TEST_CASE(mass_inflow_mixes_into_standing_water){
     BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
     swmm_close();
     BOOST_CHECK_CLOSE(conc, 2.7, 1.0);
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
+}
+
+// Runs `inp` to its end and returns its quality continuity error, with the
+// TSS load outfall O1 discharged (lbs) in `load`.
+static float runOutfallLoad(const char *inp, double *load)
+{
+    int error, o1;
+    double elapsedTime = 0.0;
+    float runoffErr, flowErr, qualErr;
+    SM_OutfallStats stats = {0};
+
+    stats.totalLoad = load;
+    BOOST_REQUIRE_EQUAL(0, swmm_open(inp, DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_NODE, const_cast<char *>("O1"), &o1));
+    do
+    {
+        error = swmm_step(&elapsedTime);
+    }while (elapsedTime != 0 && !error);
+    BOOST_REQUIRE_EQUAL(0, error);
+    BOOST_REQUIRE_EQUAL(0, swmm_getOutfallStats(o1, &stats));
+    swmm_end();
+    BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
+    swmm_close();
+    return qualErr;
+}
+
+// J1 takes 28.317 mg/s of TSS but no water for its first 2 h. That mass has
+// nothing to carry it, so it is not counted as inflow, and the report says so.
+BOOST_AUTO_TEST_CASE(mass_inflow_at_dry_junction_is_not_counted){
+    double load[1];
+    float qualErr = runOutfallLoad("fx-quality_mass_inflow_dry_junction.inp", load);
+
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
+    std::ifstream rpt(DATA_PATH_RPT);
+    std::string text((std::istreambuf_iterator<char>(rpt)), std::istreambuf_iterator<char>());
+    BOOST_CHECK(text.find("WARNING 13: pollutant mass inflow not counted while no water flows to Node J1")
+                != std::string::npos);
+}
+
+// O1 holds 1 h of a 28.317 mg/s MASS inflow while no water reaches it, and a
+// hot start file carries that mass into a second run. There O1 discharges it
+// with the next hour's load: 2 * 28.317 * 3600 mg, or 0.4495 lb.
+BOOST_AUTO_TEST_CASE(outfall_held_mass_carries_through_hot_start){
+    double load[1];
+    float qualErr = runOutfallLoad("fx-quality_outfall_held_mass_save.inp", load);
+
+    BOOST_CHECK_SMALL(load[0], 1.0e-6);
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
+    qualErr = runOutfallLoad("fx-quality_outfall_held_mass_use.inp", load);
+    BOOST_CHECK_CLOSE(load[0], 2.0 * 28.317 * 3600.0 / 453592.37, 1.0);
     BOOST_CHECK_SMALL(qualErr, 1.0f);
 }
 

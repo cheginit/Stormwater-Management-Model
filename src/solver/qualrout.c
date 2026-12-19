@@ -51,6 +51,8 @@ static const double ZeroDepth  = 0.003281;  // 1 mm in ft
 //-----------------------------------------------------------------------------
 static void  findLinkMassFlow(int i, double tStep);
 static void  findNodeQual(int j);
+static void  holdMassWithoutWater(int j, double tStep);
+static void  releaseOutfallMass(int j);
 static void  mixOutfallBackflow(int j, DateTime currentDate);
 static void  findLinkQual(int i, double tStep);
 static void  findSFLinkQual(int i, double qSeep, double fEvap, double tStep);
@@ -119,6 +121,13 @@ void qualrout_execute(DateTime currentDate, double tStep)
         // --- get node inflow and average volume
         qIn = Node[j].qualInflow;
         vAvg = (Node[j].oldVolume + Node[j].newVolume) / 2.0;
+
+        // --- mass that reaches a node with no water to carry it waits at an
+        //     outfall for its next discharge and is not counted elsewhere
+        if ( qIn <= ZERO && Node[j].oldVolume <= ZeroVolume )
+            holdMassWithoutWater(j, tStep);
+        else if ( Node[j].type == OUTFALL && Node[j].outflow < Node[j].inflow )
+            releaseOutfallMass(j);
         
         // --- save inflow concentrations if treatment applied
         if ( Node[j].treatment || ExtPollutFlag == 1)  // (OWA EDIT: call treatmnt_setInflow when using toolkit API )
@@ -253,6 +262,65 @@ void mixOutfallBackflow(int j, DateTime currentDate)
         Node[j].newQual[p] = (qIn * Node[j].newQual[p] + qBnd * cBnd) /
                              (qIn + qBnd);
         massbal_addInflowQual(EXTERNAL_INFLOW, p, qBnd * cBnd);
+    }
+}
+
+//=============================================================================
+
+void holdMassWithoutWater(int j, double tStep)
+//
+//  Input:   j = node index
+//           tStep = routing time step (sec)
+//  Output:  none
+//  Purpose: holds pollutant mass (from a MASS inflow) that reaches an outfall
+//           with no inflow of its own until the outfall discharges; at any
+//           other node with no water, takes it back out of the inflow totals.
+//
+{
+    int    p, uncounted = FALSE;
+    double w;
+
+    for (p = 0; p < Nobjects[POLLUT]; p++)
+    {
+        w = Node[j].newQual[p];
+        if ( w <= 0.0 ) continue;
+        if ( Node[j].type == OUTFALL )
+            Outfall[Node[j].subIndex].heldMass[p] += w * tStep;
+        else
+        {
+            massbal_addInflowQual(EXTERNAL_INFLOW, p, -w);
+            uncounted = TRUE;
+        }
+        Node[j].newQual[p] = 0.0;
+    }
+    if ( uncounted && !Node[j].massWarned )
+    {
+        report_writeWarningMsg(WARN13, Node[j].ID);
+        Node[j].massWarned = TRUE;
+    }
+}
+
+//=============================================================================
+
+void releaseOutfallMass(int j)
+//
+//  Input:   j = outfall node index
+//  Output:  none
+//  Purpose: discharges the mass an outfall held while it had no inflow. It is
+//           booked as a mass, since the routing totals weight a step's
+//           outflow rate by the next step's length too.
+//
+{
+    int     p, k = Node[j].subIndex;
+    double* held = Outfall[k].heldMass;
+
+    for (p = 0; p < Nobjects[POLLUT]; p++)
+    {
+        if ( held[p] <= 0.0 ) continue;
+        massbal_addOutflowMass(p, held[p]);
+        stats_addOutfallLoad(j, p, held[p], getDateTime(NewRoutingTime));
+        if ( Outfall[k].routeTo >= 0 ) Outfall[k].wRouted[p] += held[p];
+        held[p] = 0.0;
     }
 }
 
