@@ -535,6 +535,7 @@ typedef struct
    double        oldFlowInflow;   // previous flow inflow
    double        oldNetInflow;    // previous net inflow
    double        qualInflow;      // inflow seen for quality routing (cfs)
+   double        latOutflow;      // lateral flow leaving node, except to inlets (cfs)
    double        apiExtInflow;    // inflow from swmm_setValue function (cfs)
 
 }  TNode;

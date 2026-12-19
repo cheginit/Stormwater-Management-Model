@@ -194,4 +194,68 @@ BOOST_AUTO_TEST_CASE(mass_inflow_is_converted_once){
     BOOST_CHECK_CLOSE(conc, 1.0, 0.01);
 }
 
+// Runs `inp` and returns its quality continuity error, with the final TSS
+// concentration at each of the `n` nodes named in `nodes` in `conc`.
+static float runNodeConcen(const char *inp, const char *nodes[], double conc[], int n)
+{
+    int error, length, index[2];
+    double elapsedTime = 0.0;
+    double *qual = NULL;
+    float runoffErr, flowErr, qualErr;
+
+    BOOST_REQUIRE_EQUAL(0, swmm_open(inp, DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    for (int i = 0; i < n; i++)
+        BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_NODE, const_cast<char *>(nodes[i]), &index[i]));
+    do
+    {
+        error = swmm_step(&elapsedTime);
+        for (int i = 0; elapsedTime != 0 && !error && i < n; i++)
+        {
+            BOOST_REQUIRE_EQUAL(0, swmm_getNodePollut(index[i], SM_NODEQUAL, &qual, &length));
+            conc[i] = qual[0];
+            swmm_freeMemory(qual);
+        }
+    }while (elapsedTime != 0 && !error);
+    BOOST_REQUIRE_EQUAL(0, error);
+    swmm_end();
+    BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
+    swmm_close();
+    return qualErr;
+}
+
+// Under kinematic wave J2 loses 1 cfs of the 2 cfs at 100 mg/L that C1
+// delivers, so the water at J2 and the water withdrawn stay at 100 mg/L.
+BOOST_AUTO_TEST_CASE(kinwave_lateral_withdrawal_keeps_concentration){
+    const char *nodes[] = {"J2"};
+    double conc[1];
+    float qualErr = runNodeConcen("fx-quality_kinwave_lateral_withdrawal.inp", nodes, conc, 1);
+
+    BOOST_CHECK_CLOSE(conc[0], 100.0, 0.5);
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
+}
+
+// Bypass node J2 takes 3 cfs of inflow besides the street flow that grate G1
+// partly captures to K1; every inflow carries 100 mg/L, so J2 and K1 do too.
+BOOST_AUTO_TEST_CASE(inlet_bypass_node_inflow_keeps_concentration){
+    const char *nodes[] = {"J2", "K1"};
+    double conc[2];
+    float qualErr = runNodeConcen("fx-quality_inlet_bypass_inflow.inp", nodes, conc, 2);
+
+    BOOST_CHECK_CLOSE(conc[0], 100.0, 0.5);
+    BOOST_CHECK_CLOSE(conc[1], 100.0, 0.5);
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
+}
+
+// J2 takes 2 cfs of dry weather flow and loses 1 cfs to a negative inflow,
+// which leaves at J2's 100 mg/L.
+BOOST_AUTO_TEST_CASE(lateral_withdrawal_leaves_at_node_concentration){
+    const char *nodes[] = {"J2"};
+    double conc[1];
+    float qualErr = runNodeConcen("fx-quality_mixed_lateral_flows.inp", nodes, conc, 1);
+
+    BOOST_CHECK_CLOSE(conc[0], 100.0, 0.5);
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

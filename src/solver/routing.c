@@ -329,6 +329,7 @@ void  initSystemInflows()
     {
         Node[j].oldLatFlow  = Node[j].newLatFlow;
         Node[j].newLatFlow  = 0.0;
+        Node[j].latOutflow  = 0.0;
     }
 }
 
@@ -373,9 +374,10 @@ void  addSystemInflows(DateTime currentDate, double routingStep)
     addRdiiInflows(currentDate);
     addIfaceInflows(currentDate);
 
-    // --- initialize node inflow for quality routing
+    // --- initialize node inflow for quality routing to the lateral flow
+    //     entering the node; links and inlets add theirs later
     for (j = 0; j < Nobjects[NODE]; j++)
-        Node[j].qualInflow = MAX(0.0, Node[j].newLatFlow);
+        Node[j].qualInflow = Node[j].newLatFlow + Node[j].latOutflow;
 }
 
 //=============================================================================
@@ -468,6 +470,7 @@ void addExternalInflows(DateTime currentDate)
         else
         {
             massbal_addOutflowFlow(-q, FALSE);
+            Node[j].latOutflow -= q;
             continue;
         }
 
@@ -532,6 +535,7 @@ void addDryWeatherInflows(DateTime currentDate)
         massbal_addInflowFlow(DRY_WEATHER_INFLOW, q);
 
         // --- stop if inflow is non-positive
+        if ( q < 0.0 ) Node[j].latOutflow -= q;
         if ( q <= 0.0 ) continue;
 
         // --- add default DWF pollutant inflows
@@ -599,6 +603,7 @@ void addWetWeatherInflows(double routingTime)
             q = subcatch_getWtdOutflow(i, f);     // current runoff flow
             Node[j].newLatFlow += q;
             massbal_addInflowFlow(WET_WEATHER_INFLOW, q);
+            if ( q < 0.0 ) Node[j].latOutflow -= q;
 
             // add pollutant load
             for (p = 0; p < Nobjects[POLLUT]; p++)
@@ -648,6 +653,7 @@ void addGroundwaterInflows(double routingTime)
                 if ( fabs(q) < FLOW_TOL ) continue;
                 Node[j].newLatFlow += q;
                 massbal_addInflowFlow(GROUNDWATER_INFLOW, q);
+                if ( q < 0.0 ) Node[j].latOutflow -= q;
 
                 // add pollutant load (for positive inflow)
                 if ( q > 0.0 )
@@ -712,6 +718,7 @@ void addRdiiInflows(DateTime currentDate)
         if ( fabs(q) < FLOW_TOL ) continue;
         Node[j].newLatFlow += q;
         massbal_addInflowFlow(RDII_INFLOW, q);
+        if ( q < 0.0 ) Node[j].latOutflow -= q;
 
         // add pollutant load (for positive inflow)
         if ( q > 0.0 )
@@ -752,6 +759,7 @@ void addIfaceInflows(DateTime currentDate)
         if ( fabs(q) < FLOW_TOL ) continue;
         Node[j].newLatFlow += q;
         massbal_addInflowFlow(EXTERNAL_INFLOW, q);
+        if ( q < 0.0 ) Node[j].latOutflow -= q;
 
         // add pollutant load (for positive inflow)
         if ( q > 0.0 )
@@ -910,12 +918,12 @@ void removeOutflows(double tStep)
 
         // --- update mass balance with mass leaving system through negative
         //     lateral inflows (lateral flow was previously accounted for)
-        q = Node[i].newLatFlow;
-        if ( q < 0.0 )
+        q = Node[i].latOutflow;
+        if ( q > 0.0 )
         {
             for ( p = 0; p < Nobjects[POLLUT]; p++ )
             {
-                w = -q * Node[i].newQual[p];
+                w = q * Node[i].newQual[p];
                 massbal_addOutflowQual(p, w, FALSE);
             }
         }
