@@ -14,6 +14,9 @@
 
 #include <boost/test/unit_test.hpp>
 
+#include <fstream>
+#include <sstream>
+
 #include "test_solver.hpp"
 
 using namespace std;
@@ -71,6 +74,20 @@ BOOST_AUTO_TEST_CASE(FailOpen307) {
     BOOST_CHECK_EQUAL(0, error);// Should be 307
     swmm_close();
     fclose(fp);
+}
+
+// strtod reads nan, -inf, and the overflowing 1e400; each is refused as an
+// invalid number.
+BOOST_AUTO_TEST_CASE(FailOpen211NonFinite) {
+    BOOST_CHECK_EQUAL(200, swmm_open("fx-input_nonfinite_numbers.inp", DATA_PATH_RPT, DATA_PATH_OUT));
+    swmm_close();
+
+    std::ifstream rpt(DATA_PATH_RPT);
+    std::stringstream text;
+    text << rpt.rdbuf();
+    BOOST_CHECK(text.str().find("ERROR 211: invalid number nan") != std::string::npos);
+    BOOST_CHECK(text.str().find("ERROR 211: invalid number 1e400") != std::string::npos);
+    BOOST_CHECK(text.str().find("ERROR 211: invalid number -inf") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
