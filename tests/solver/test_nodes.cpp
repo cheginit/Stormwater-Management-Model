@@ -57,6 +57,38 @@ static double finalOutfallHead(const char *inp)
     return head;
 }
 
+// Runs a model to its end and returns its quality continuity error, with link
+// C1's flow and first n pollutant concentrations 2 h into the run.
+static float runBackflow(const char *inp, double *q, double *c, int n)
+{
+    int c1, length;
+    double elapsedTime = 0.0;
+    double *qual = NULL;
+    float runoffErr, flowErr, qualErr;
+
+    *q = 0.0;
+    BOOST_REQUIRE_EQUAL(0, swmm_open(inp, DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_LINK, const_cast<char *>("C1"), &c1));
+    do
+    {
+        BOOST_REQUIRE_EQUAL(0, swmm_step(&elapsedTime));
+        // elapsedTime is in days
+        if (*q == 0.0 && elapsedTime >= 2.0 / 24.0)
+        {
+            BOOST_REQUIRE_EQUAL(0, swmm_getLinkResult(c1, SM_LINKFLOW, q));
+            BOOST_REQUIRE_EQUAL(0, swmm_getLinkPollut(c1, SM_LINKQUAL, &qual, &length));
+            BOOST_REQUIRE_GE(length, n);
+            for (int p = 0; p < n; p++) c[p] = qual[p];
+            swmm_freeMemory(qual);
+        }
+    }while (elapsedTime != 0);
+    swmm_end();
+    BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
+    swmm_close();
+    return qualErr;
+}
+
 BOOST_AUTO_TEST_SUITE(test_nodes)
 
 // Fixed-stage outfall O1 only feeds flow into the system through C1, so it
@@ -167,6 +199,30 @@ BOOST_AUTO_TEST_CASE(skip_steady_state_keeps_outfall_reverse_inflow){
     BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
     swmm_close();
     BOOST_CHECK_SMALL(flowErr, 1.0f);
+}
+
+// O1's stage rises above J1 from 1 h to 3 h, so C1 carries water drawn back in
+// through O1. TSS takes O1's CONCEN inflow (500 mg/L); NH3, with none at O1,
+// keeps the 100 mg/L that O1 last discharged. The mass that enters is booked.
+BOOST_AUTO_TEST_CASE(outfall_backflow_carries_concen_inflow){
+    double q, c[2];
+    float qualErr = runBackflow("fx-nodes_outfall_backflow_quality.inp", &q, c, 2);
+
+    BOOST_REQUIRE_LT(q, 0.0);
+    BOOST_CHECK_CLOSE(c[0], 500.0, 0.1);
+    BOOST_CHECK_CLOSE(c[1], 100.0, 0.1);
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
+}
+
+// O1 also takes 1 cfs of dry weather flow at 100 mg/L TSS, so C1 carries that
+// flow mixed with the rest, drawn back in from O1's boundary at 500 mg/L.
+BOOST_AUTO_TEST_CASE(outfall_backflow_mixes_with_outfall_inflow){
+    double q, c[1];
+    float qualErr = runBackflow("fx-nodes_outfall_backflow_lateral.inp", &q, c, 1);
+
+    BOOST_REQUIRE_LT(q, -1.0);
+    BOOST_CHECK_CLOSE(c[0], (100.0 + (-q - 1.0) * 500.0) / -q, 0.5);
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

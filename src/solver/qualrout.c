@@ -51,6 +51,7 @@ static const double ZeroDepth  = 0.003281;  // 1 mm in ft
 //-----------------------------------------------------------------------------
 static void  findLinkMassFlow(int i, double tStep);
 static void  findNodeQual(int j);
+static void  mixOutfallBackflow(int j, DateTime currentDate);
 static void  findLinkQual(int i, double tStep);
 static void  findSFLinkQual(int i, double qSeep, double fEvap, double tStep);
 static void  findStorageQual(int j, double tStep);
@@ -97,9 +98,10 @@ void    qualrout_init()
 
 //=============================================================================
 
-void qualrout_execute(double tStep)
+void qualrout_execute(DateTime currentDate, double tStep)
 //
-//  Input:   tStep = routing time step (sec)
+//  Input:   currentDate = date at start of routing step
+//           tStep = routing time step (sec)
 //  Output:  none
 //  Purpose: routes water quality constituents through the drainage
 //           network over the current time step.
@@ -135,6 +137,10 @@ void qualrout_execute(double tStep)
 
         // --- apply treatment to new quality values
         if ( Node[j].treatment || ExtPollutFlag == 1) treatmnt_treat(j, qIn, vAvg, tStep);  // (OWA EDIT: call treatmnt_treat when using toolkit API )
+
+        // --- add flow an outfall draws back in, which bypasses its treatment
+        if ( Node[j].type == OUTFALL && Node[j].outflow > Node[j].inflow )
+            mixOutfallBackflow(j, currentDate);
     }
 
     // --- find new water quality in each link
@@ -216,6 +222,39 @@ void findLinkMassFlow(int i, double tStep)
         Link[i].totalLoad[p] += w * tStep;
     }
     Node[j].qualInflow += qLink;
+}
+
+//=============================================================================
+
+void mixOutfallBackflow(int j, DateTime currentDate)
+//
+//  Input:   j = outfall node index
+//           currentDate = date at start of routing step
+//  Output:  none
+//  Purpose: mixes the flow an outfall draws back in from its boundary with
+//           the outfall's other inflow and books the mass it carries. The
+//           boundary water has the outfall's CONCEN inflow, or for
+//           pollutants without one, the outfall's current concentration.
+//
+{
+    int    p;
+    double qIn  = MAX(Node[j].inflow, 0.0);
+    double qBnd = Node[j].outflow - Node[j].inflow;
+    double cBnd;
+    TExtInflow* inflow;
+
+    for (p = 0; p < Nobjects[POLLUT]; p++)
+    {
+        cBnd = Node[j].newQual[p];
+        for (inflow = Node[j].extInflow; inflow; inflow = inflow->next)
+        {
+            if ( inflow->type == CONCEN_INFLOW && inflow->param == p )
+                cBnd = inflow_getExtInflow(inflow, currentDate);
+        }
+        Node[j].newQual[p] = (qIn * Node[j].newQual[p] + qBnd * cBnd) /
+                             (qIn + qBnd);
+        massbal_addInflowQual(EXTERNAL_INFLOW, p, qBnd * cBnd);
+    }
 }
 
 //=============================================================================
