@@ -167,6 +167,38 @@ BOOST_AUTO_TEST_CASE(runoff_keeps_rain_concentration){
     SMO_close(handle);
 }
 
+// J1 holds 2000 ft3 of water and takes 28.317 mg/s of TSS but no water for its
+// first 2 h, so the mass mixes into the standing water: 1.5 h in it holds
+// 28.317 * 5400 mg in 2000 * 28.317 L, or 2.7 mg/L.
+BOOST_AUTO_TEST_CASE(mass_inflow_mixes_into_standing_water){
+    int error, index, length;
+    double elapsedTime = 0.0;
+    double *qual = NULL;
+    double conc = -1.0;
+    float runoffErr, flowErr, qualErr;
+
+    BOOST_REQUIRE_EQUAL(0, swmm_open("fx-quality_mass_into_standing_water.inp", DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_NODE, const_cast<char *>("J1"), &index));
+    do
+    {
+        error = swmm_step(&elapsedTime);
+        // elapsedTime is in days
+        if (conc < 0.0 && elapsedTime >= 1.5 / 24.0 && !error)
+        {
+            BOOST_REQUIRE_EQUAL(0, swmm_getNodePollut(index, SM_NODEQUAL, &qual, &length));
+            conc = qual[0];
+            swmm_freeMemory(qual);
+        }
+    }while (elapsedTime != 0 && !error);
+    BOOST_REQUIRE_EQUAL(0, error);
+    swmm_end();
+    BOOST_REQUIRE_EQUAL(0, swmm_getMassBalErr(&runoffErr, &flowErr, &qualErr));
+    swmm_close();
+    BOOST_CHECK_CLOSE(conc, 2.7, 1.0);
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
+}
+
 // A MASS inflow of 28.317 mg/s into a steady 1 cfs flow mixes to 1 mg/L, since
 // a cubic foot holds 28.317 L; the load is converted to internal units once.
 BOOST_AUTO_TEST_CASE(mass_inflow_is_converted_once){

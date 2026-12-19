@@ -520,7 +520,9 @@ void  findStorageQual(int j, double tStep)
         // --- mix resulting contents with inflow from all sources
         //     (temporarily accumulated in Node[j].newQual)
         wIn = Node[j].newQual[p];
-        c2 = getMixedQual(c1, v1, wIn, qIn, tStep);
+        if ( qIn <= ZERO && v1 > ZeroVolume && wIn > 0.0 )
+            c2 = c1 + wIn * tStep / v1;        // mass with no inflow
+        else c2 = getMixedQual(c1, v1, wIn, qIn, tStep);
 
         // --- set concen. to zero if remaining volume & inflow is negligible
         if ((Node[j].newVolume <= ZeroVolume ||
