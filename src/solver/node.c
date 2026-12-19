@@ -512,10 +512,12 @@ double node_getInflow(int j)
 //  Input:   j = node index
 //  Output:  returns the node's inflow rate (cfs)
 //  Purpose: excludes flow an outfall draws back into the system, which
-//           node_getSystemOutflow leaves as a nonzero outflow.
+//           node_getSystemOutflow leaves as a nonzero outflow, or, under
+//           kinematic wave, as a negative inflow.
 //
 {
-    if ( Node[j].type == OUTFALL && Node[j].outflow > 0.0 ) return 0.0;
+    if ( Node[j].type == OUTFALL &&
+        (Node[j].outflow > 0.0 || Node[j].inflow < 0.0) ) return 0.0;
     return Node[j].inflow;
 }
 

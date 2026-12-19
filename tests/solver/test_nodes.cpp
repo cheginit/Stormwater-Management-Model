@@ -147,6 +147,32 @@ BOOST_AUTO_TEST_CASE(outfall_reverse_flow_is_not_discharge){
 
 // A weir divider whose minimum flow equals its full-weir flow (10 cfs) has no
 // flow range to divide over.
+// Under kinematic wave O1 withdraws 2 cfs from 3 h on, more than the 1 cfs C1
+// delivers, so it discharges 1 cfs at 100 mg/L TSS for 3 h and nothing after.
+BOOST_AUTO_TEST_CASE(kinwave_outfall_withdrawal_is_not_negative_discharge){
+    int o1;
+    double elapsedTime = 0.0, volume;
+    SM_OutfallStats stats = {0};
+    double load[1];
+
+    stats.totalLoad = load;
+    BOOST_REQUIRE_EQUAL(0, swmm_open("fx-nodes_kinwave_outfall_withdrawal.inp", DATA_PATH_RPT, DATA_PATH_OUT));
+    BOOST_REQUIRE_EQUAL(0, swmm_start(0));
+    do
+    {
+        BOOST_REQUIRE_EQUAL(0, swmm_step(&elapsedTime));
+    }while (elapsedTime != 0);
+    swmm_getObjectIndex(SM_NODE, "O1", &o1);
+    BOOST_REQUIRE_EQUAL(0, swmm_getNodeTotalInflow(o1, &volume));
+    BOOST_REQUIRE_EQUAL(0, swmm_getOutfallStats(o1, &stats));
+    swmm_end();
+    swmm_close();
+
+    // 3 h at 1 cfs is 10800 ft3, carrying 10800 * 28.317 L * 100 mg/L in lbs
+    BOOST_CHECK_CLOSE(volume, 10800.0, 1.0);
+    BOOST_CHECK_CLOSE(load[0], 10800.0 * 28.317 * 100.0 / 453592.37, 1.0);
+}
+
 BOOST_AUTO_TEST_CASE(weir_divider_rejects_equal_min_and_full_flow){
     BOOST_CHECK_EQUAL(137, swmm_open("fx-nodes_weir_divider_equal_flows.inp", DATA_PATH_RPT, DATA_PATH_OUT));
     swmm_close();
