@@ -1627,6 +1627,7 @@ void  lid_addDrainInflow(int j, double f)
                 q = (1.0 - f) * lidUnit->oldDrainFlow + f * lidUnit->newDrainFlow;
                 Node[k].newLatFlow += q;
                 massbal_addInflowFlow(WET_WEATHER_INFLOW, q);
+                if ( q < 0.0 ) Node[k].latOutflow -= q;
 
                 //... add pollutant load, based on parent subcatchment quality 
                 for (p = 0; p < Nobjects[POLLUT]; p++)

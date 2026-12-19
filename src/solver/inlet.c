@@ -682,7 +682,6 @@ void inlet_adjustQualOutflows()
 {
     int     j, p;
     double  q, w;
-    TInlet* inlet;
 
     // --- these variables, declared in massbal.c, accumulate system-wide flow and
     //     pollutant mass fluxes over a time step to use in mass balances
@@ -711,29 +710,6 @@ void inlet_adjustQualOutflows()
                         StepQualTotals[p].flooding -= w;
                     }
             }
-        }
-    }
-
-    // --- for WQ analysis, examine each inlet's bypass node
-    if (!IgnoreQuality && Nobjects[POLLUT] > 0)
-    {
-        for (inlet = FirstInlet; inlet != NULL; inlet = inlet->nextInlet)
-        {
-            j = Link[inlet->linkIndex].node2;
-
-            // --- inlet has net positive flow capture leading to
-           //      node having a net negative lateral inflow
-            q = inlet->flowCapture - inlet->backflow;
-            if (q > 0.0 && Node[j].newLatFlow < 0.0)
-
-                // --- remove the pollutant mass in the captured flow from
-                //     the system totals since it does not leave the system
-                //     (it is sent to the inlet's capture node)
-                for (p = 0; p < Nobjects[POLLUT]; p++)
-                {
-                    w = q * Node[j].newQual[p];
-                    StepQualTotals[p].outflow -= w;
-                }
         }
     }
 }

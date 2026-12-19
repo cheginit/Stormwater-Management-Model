@@ -117,7 +117,6 @@ void qualrout_execute(DateTime currentDate, double tStep)
     for (j = 0; j < Nobjects[NODE]; j++)
     {        
         // --- get node inflow and average volume
-        Node[j].qualInflow = Node[j].inflow;
         qIn = Node[j].qualInflow;
         vAvg = (Node[j].oldVolume + Node[j].newVolume) / 2.0;
         
@@ -238,7 +237,7 @@ void mixOutfallBackflow(int j, DateTime currentDate)
 //
 {
     int    p;
-    double qIn  = MAX(Node[j].inflow, 0.0);
+    double qIn  = MAX(Node[j].qualInflow, 0.0);
     double qBnd = Node[j].outflow - Node[j].inflow;
     double cBnd;
     TExtInflow* inflow;
