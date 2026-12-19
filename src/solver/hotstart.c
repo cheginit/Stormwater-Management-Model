@@ -66,6 +66,12 @@ static void readRouting(void);
 static void saveRouting(void);
 static int  readFloat(float *x, FILE* f);
 static int  readDouble(double* x, FILE* f);
+static void saveHeldMass(void);
+static void readHeldMass(void);
+
+// --- marks the optional block of mass outfalls hold for discharge, which
+//     ends the file and which older readers ignore
+static const char HeldMassStamp[] = "SWMM5-HELDMASS";
 
 //=============================================================================
 
@@ -85,6 +91,7 @@ void hotstart_close()
     {
         saveRunoff();
         saveRouting();
+        saveHeldMass();
         fclose(Fhotstart2.file);
     }
 }
@@ -170,6 +177,7 @@ int openHotstartFile1()
     // --- read contents of the file and close it
     if ( fileVersion >= 3 ) readRunoff();
     readRouting();
+    if ( !ErrorCode ) readHeldMass();
     fclose(Fhotstart1.file);
     if ( ErrorCode ) return FALSE;
     else return TRUE;
@@ -348,6 +356,78 @@ void readRouting()
             Link[i].newQual[j] = x;
         }
 
+    }
+}
+
+//=============================================================================
+
+void saveHeldMass()
+//
+//  Input:   none
+//  Output:  none
+//  Purpose: saves the mass outfalls hold for discharge, when any holds some.
+//
+{
+    int i, p, anyHeld = FALSE;
+
+    for (i = 0; i < Nobjects[NODE]; i++)
+    {
+        if ( Node[i].type != OUTFALL ) continue;
+        for (p = 0; p < Nobjects[POLLUT]; p++)
+            if ( Outfall[Node[i].subIndex].heldMass[p] > 0.0 ) anyHeld = TRUE;
+    }
+    if ( !anyHeld ) return;
+
+    fwrite(HeldMassStamp, sizeof(char), strlen(HeldMassStamp), Fhotstart2.file);
+    fwrite(&Nnodes[OUTFALL], sizeof(int), 1, Fhotstart2.file);
+    for (i = 0; i < Nobjects[NODE]; i++)
+    {
+        if ( Node[i].type != OUTFALL ) continue;
+        fwrite(Outfall[Node[i].subIndex].heldMass, sizeof(double),
+               Nobjects[POLLUT], Fhotstart2.file);
+    }
+}
+
+//=============================================================================
+
+void readHeldMass()
+//
+//  Input:   none
+//  Output:  none
+//  Purpose: reads the mass outfalls held when the hot start file was saved,
+//           if the file ends with that block. The block is found from the end
+//           of the file, so a reader that stops short of the end still finds it.
+//
+{
+    int    i, p, n;
+    double x;
+    size_t len = strlen(HeldMassStamp);
+    long   size = (long)(len + sizeof(int) +
+                  sizeof(double) * Nnodes[OUTFALL] * Nobjects[POLLUT]);
+    char   stamp[sizeof(HeldMassStamp)] = "";
+    FILE*  f = Fhotstart1.file;
+
+    if ( fseek(f, -size, SEEK_END) != 0 ) return;
+    if ( fread(stamp, sizeof(char), len, f) < len ||
+         strcmp(stamp, HeldMassStamp) != 0 ) return;
+    if ( fread(&n, sizeof(int), 1, f) != 1 || n != Nnodes[OUTFALL] )
+    {
+        report_writeErrorMsg(ERR_HOTSTART_FILE_READ, "");
+        return;
+    }
+    for (i = 0; i < Nobjects[NODE]; i++)
+    {
+        if ( Node[i].type != OUTFALL ) continue;
+        for (p = 0; p < Nobjects[POLLUT]; p++)
+        {
+            // --- the comparison also refuses NaN
+            if ( fread(&x, sizeof(double), 1, f) != 1 || !(x >= 0.0) )
+            {
+                report_writeErrorMsg(ERR_HOTSTART_FILE_READ, "");
+                return;
+            }
+            Outfall[Node[i].subIndex].heldMass[p] = x;
+        }
     }
 }
 

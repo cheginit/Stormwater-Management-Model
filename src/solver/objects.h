@@ -514,6 +514,7 @@ typedef struct
    int           degree;          // number of outflow links
    int           inlet;           // is an inlet BYPASS or CAPTURE node
    char          updated;         // true if state has been updated
+   char          massWarned;      // true once mass with no water is reported
    double        crownElev;       // top of highest flowing closed conduit (ft)
    double        inflow;          // total inflow (cfs)
    double        outflow;         // total outflow (cfs)
@@ -553,6 +554,7 @@ typedef struct
    int        routeTo;            // subcatchment index routed onto
    double     vRouted;            // flow volume routed (ft3)
    double*    wRouted;            // pollutant load routed (mass)
+   double*    heldMass;           // pollutant mass held for discharge
 }  TOutfall;
 
 //--------------------
