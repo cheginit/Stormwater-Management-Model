@@ -287,6 +287,7 @@ void iface_saveOutletResults(DateTime reportDate, FILE* file)
 //
 {
     int i, p, yr, mon, day, hr, min, sec;
+    double q;
     char theDate[26];
     datetime_decodeDate(reportDate, &yr, &mon, &day);
     datetime_decodeTime(reportDate, &hr, &min, &sec);
@@ -300,7 +301,10 @@ void iface_saveOutletResults(DateTime reportDate, FILE* file)
         // --- write node ID, date, flow, and quality to file
         fprintf(file, "\n%-16s", Node[i].ID);
         fprintf(file, "%s", theDate);
-        fprintf(file, " %-10f", node_getInflow(i) * UCF(FLOW));
+        // --- an outfall drawing flow back in discharges a negative flow
+        q = Node[i].inflow;
+        if ( Node[i].type == OUTFALL && Node[i].outflow > 0.0 ) q = -Node[i].outflow;
+        fprintf(file, " %-10f", q * UCF(FLOW));
         for ( p = 0; p < Nobjects[POLLUT]; p++ )
         {
             fprintf(file, " %-10f", Node[i].newQual[p]);

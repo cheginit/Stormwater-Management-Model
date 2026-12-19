@@ -92,11 +92,11 @@ static float runBackflow(const char *inp, double *q, double *c, int n)
 BOOST_AUTO_TEST_SUITE(test_nodes)
 
 // Fixed-stage outfall O1 only feeds flow into the system through C1, so it
-// discharges nothing, receives no inflow, and exports no flow to the routing
-// interface file; all of that flow leaves through O2.
+// discharges nothing and receives no inflow, and the routing interface file
+// shows C1's flow as O1's negative discharge; all of that flow leaves through O2.
 BOOST_AUTO_TEST_CASE(outfall_reverse_flow_is_not_discharge){
-    int o1, o2;
-    double elapsedTime = 0.0, vO1, vO2;
+    int o1, o2, c1;
+    double elapsedTime = 0.0, vO1, vO2, qC1;
     SM_OutfallStats o1Stats = {0.0, 0.0, NULL, 0};
     SM_RoutingTotals totals;
 
@@ -104,10 +104,12 @@ BOOST_AUTO_TEST_CASE(outfall_reverse_flow_is_not_discharge){
     BOOST_REQUIRE_EQUAL(0, swmm_start(1));
     BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_NODE, const_cast<char *>("O1"), &o1));
     BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_NODE, const_cast<char *>("O2"), &o2));
+    BOOST_REQUIRE_EQUAL(0, swmm_getObjectIndex(SM_LINK, const_cast<char *>("C1"), &c1));
     do
     {
         BOOST_REQUIRE_EQUAL(0, swmm_step(&elapsedTime));
     }while (elapsedTime != 0);
+    BOOST_REQUIRE_EQUAL(0, swmm_getLinkResult(c1, SM_LINKFLOW, &qC1));
     BOOST_REQUIRE_EQUAL(0, swmm_getOutfallStats(o1, &o1Stats));
     BOOST_REQUIRE_EQUAL(0, swmm_getNodeTotalInflow(o1, &vO1));
     BOOST_REQUIRE_EQUAL(0, swmm_getNodeTotalInflow(o2, &vO2));
@@ -116,6 +118,7 @@ BOOST_AUTO_TEST_CASE(outfall_reverse_flow_is_not_discharge){
     swmm_close();
 
     BOOST_REQUIRE_GT(totals.exInflow, 0.0);
+    BOOST_REQUIRE_LT(qC1, 0.0);
     BOOST_CHECK_EQUAL(o1Stats.totalPeriods, 0);
     BOOST_CHECK_EQUAL(vO1, 0.0);
     BOOST_CHECK_CLOSE(vO2, totals.exInflow, 1.0);
@@ -131,8 +134,10 @@ BOOST_AUTO_TEST_CASE(outfall_reverse_flow_is_not_discharge){
         std::istringstream row(line);
         if (row >> id >> yr >> mon >> day >> hr >> min >> sec >> q && id == "O1")
         {
+            // the row at the start time holds the initial, dry state
+            if (hr == 0 && min == 0) continue;
             rows++;
-            BOOST_CHECK_EQUAL(q, 0.0);
+            BOOST_CHECK_CLOSE(q, qC1, 1.0);
         }
     }
     ifc.close();
