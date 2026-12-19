@@ -71,7 +71,7 @@ typedef struct
 //  node_setOutletDepth    (called from routing_execute)
 //  node_getLosses         (called from routing_execute)
 //  node_getSystemOutflow  (called from removeOutflows in routing.c)
-//  node_getInflow         (called from stats.c, massbal.c and iface.c)
+//  node_getInflow         (called from stats.c and massbal.c)
 //  node_getResults        (called from output_saveNodeResults)
 //  node_getPondedArea     (called from initNodeStates in dynwave.c)
 //  node_getOutflow        (called from link_getInflow & conduit_getInflow)
