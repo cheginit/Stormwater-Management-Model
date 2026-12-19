@@ -230,4 +230,25 @@ BOOST_AUTO_TEST_CASE(outfall_backflow_mixes_with_outfall_inflow){
     BOOST_CHECK_SMALL(qualErr, 1.0f);
 }
 
+// O1's 1 cfs of dry weather flow is treated to 50 mg/L TSS before it mixes
+// with the water drawn back in from O1's boundary at 500 mg/L, which is not treated.
+BOOST_AUTO_TEST_CASE(outfall_backflow_mixes_with_treated_inflow){
+    double q, c[1];
+    float qualErr = runBackflow("fx-nodes_outfall_backflow_treated.inp", &q, c, 1);
+
+    BOOST_REQUIRE_LT(q, -1.0);
+    BOOST_CHECK_CLOSE(c[0], (50.0 + (-q - 1.0) * 500.0) / -q, 0.5);
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
+}
+
+// Under kinematic wave O1 withdraws more than C1 delivers from 1 h on and takes
+// the rest from its boundary at 500 mg/L; most steps are skipped as steady, and
+// each one still books the mass that enters through O1.
+BOOST_AUTO_TEST_CASE(kinwave_skipped_steps_book_outfall_backflow_mass){
+    double q, c[1];
+    float qualErr = runBackflow("fx-nodes_kinwave_outfall_withdrawal_skip.inp", &q, c, 1);
+
+    BOOST_CHECK_SMALL(qualErr, 1.0f);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
